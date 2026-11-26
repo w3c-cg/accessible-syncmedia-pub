@@ -2,92 +2,92 @@ WEBVTT
 
 1
 00:00:05.650 --> 00:00:08.750
-{"selector":[{"type":"FragmentSelector","value":"p1-b1-d"},{"type":"CssSelector","value":"use[href=\"#p1-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p1-b1"}}
 
 2
 00:00:09.100 --> 00:00:12.688
-{"selector":[{"type":"FragmentSelector","value":"p1-b2-d"},{"type":"CssSelector","value":"use[href=\"#p1-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p1-b2"}}
 
 3
 00:00:19.550 --> 00:00:23.227
-{"selector":[{"type":"FragmentSelector","value":"p2-b1-d"},{"type":"CssSelector","value":"use[href=\"#p2-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p2-b1"}}
 
 4
 00:00:23.577 --> 00:00:26.277
-{"selector":[{"type":"FragmentSelector","value":"p2-b2-d"},{"type":"CssSelector","value":"use[href=\"#p2-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p2-b2"}}
 
 5
 00:00:26.627 --> 00:00:30.464
-{"selector":[{"type":"FragmentSelector","value":"p2-b3-d"},{"type":"CssSelector","value":"use[href=\"#p2-b3-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p2-b3"}}
 
 6
 00:00:34.627 --> 00:00:36.564
-{"selector":[{"type":"FragmentSelector","value":"p3-b1-d"},{"type":"CssSelector","value":"use[href=\"#p3-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p3-b1"}}
 
 7
 00:00:42.102 --> 00:00:45.477
-{"selector":[{"type":"FragmentSelector","value":"p4-b1-d"},{"type":"CssSelector","value":"use[href=\"#p4-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p4-b1"}}
 
 8
 00:00:45.827 --> 00:00:52.464
-{"selector":{"type":"FragmentSelector","value":"p4-d","refinedBy":{"type":"CssSelector","value":":scope > small:nth-of-type(1)"}}}
+{"selector":{"type":"FragmentSelector","value":"p4","refinedBy":{"type":"CssSelector","value":":scope > foreignObject:nth-of-type(2) > div:nth-of-type(1) > small:nth-of-type(1)"}}}
 
 9
 00:00:57.152 --> 00:01:00.152
-{"selector":[{"type":"FragmentSelector","value":"p5-b1-d"},{"type":"CssSelector","value":"use[href=\"#p5-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p5-b1"}}
 
 10
 00:01:00.502 --> 00:01:03.089
-{"selector":[{"type":"FragmentSelector","value":"p5-b2-d"},{"type":"CssSelector","value":"use[href=\"#p5-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p5-b2"}}
 
 11
 00:01:07.314 --> 00:01:12.114
-{"selector":[{"type":"FragmentSelector","value":"p6-b1-d"},{"type":"CssSelector","value":"use[href=\"#p6-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p6-b1"}}
 
 12
 00:01:16.339 --> 00:01:18.789
-{"selector":[{"type":"FragmentSelector","value":"p7-b1-d"},{"type":"CssSelector","value":"use[href=\"#p7-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p7-b1"}}
 
 13
 00:01:19.139 --> 00:01:21.439
-{"selector":[{"type":"FragmentSelector","value":"p7-b2-d"},{"type":"CssSelector","value":"use[href=\"#p7-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p7-b2"}}
 
 14
 00:01:21.789 --> 00:01:23.952
-{"selector":[{"type":"FragmentSelector","value":"p7-b3-d"},{"type":"CssSelector","value":"use[href=\"#p7-b3-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p7-b3"}}
 
 15
 00:01:28.877 --> 00:01:32.241
-{"selector":[{"type":"FragmentSelector","value":"p8-b1-d"},{"type":"CssSelector","value":"use[href=\"#p8-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p8-b1"}}
 
 16
 00:01:32.591 --> 00:01:34.429
-{"selector":[{"type":"FragmentSelector","value":"p8-b2-d"},{"type":"CssSelector","value":"use[href=\"#p8-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p8-b2"}}
 
 17
 00:01:39.654 --> 00:01:43.104
-{"selector":[{"type":"FragmentSelector","value":"p9-b1-d"},{"type":"CssSelector","value":"use[href=\"#p9-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p9-b1"}}
 
 18
 00:01:52.504 --> 00:01:53.063
-{"selector":[{"type":"FragmentSelector","value":"p11-s1-d"},{"type":"CssSelector","value":"use[href=\"#p11-s1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p11-s1"}}
 
 19
 00:01:58.088 --> 00:01:59.207
-{"selector":[{"type":"FragmentSelector","value":"p12-s1-d"},{"type":"CssSelector","value":"use[href=\"#p12-s1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p12-s1"}}
 
 20
 00:01:59.557 --> 00:02:04.757
-{"selector":[{"type":"FragmentSelector","value":"p12-b1-d"},{"type":"CssSelector","value":"use[href=\"#p12-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p12-b1"}}
 
 21
 00:02:10.707 --> 00:02:17.044
-{"selector":[{"type":"FragmentSelector","value":"p13-b1-d"},{"type":"CssSelector","value":"use[href=\"#p13-b1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p13-b1"}}
 
 22
 00:02:17.394 --> 00:02:19.214
-{"selector":[{"type":"FragmentSelector","value":"p13-b2-d"},{"type":"CssSelector","value":"use[href=\"#p13-b2-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p13-b2"}}
 
 23
 00:02:24.564 --> 00:02:28.064
-{"selector":[{"type":"FragmentSelector","value":"p14-s1-d"},{"type":"CssSelector","value":"use[href=\"#p14-s1-shape\"]"}]}
+{"selector":{"type":"FragmentSelector","value":"p14-s1"}}

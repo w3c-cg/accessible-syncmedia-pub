@@ -1,211 +1,221 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:epub="http://www.idpf.org/2007/ops"
-      lang="en" xml:lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
+
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Wuffle, pages 10–11 (simple SVG)</title>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
-<h1 id="title">Wuffle, pages 10–11 (simple SVG)</h1>
+  <h1 id="title">Wuffle, pages 10–11 (simple SVG)</h1>
 
-<section class="notes" aria-labelledby="notes-title">
-  <h2 id="notes-title">About this demo</h2>
-  <p>The same demo with very basic SVG-based highlights. See also the
-    <a href="../full/index.xhtml">full version</a>, with shapes for the speech balloons and sound effects.</p>
-  <ul>
-    <li>The image is one JPEG covering both pages of the spread.</li>
-    <li>Each panel's highlight is a rectangle (<code>&lt;rect&gt;</code>), drawn over the image.
-      The matching text segments in the figcaption are highlighted too.</li>
-    <li>In panel view, each panel is the same JPEG again, in an SVG whose
-      <code>viewBox</code> is the panel's rectangle.</li>
-    <li>The audio is synchronized with the panels, and playback proceeds panel by panel.</li>
-    <li>Descriptions are skippable during playback (the Descriptions checkbox).</li>
-    <li>Each panel region is associated with its description and dialogue using ARIA
-      (<code>aria-details</code>), so they are available to screen readers.</li>
-  </ul>
-</section>
+  <section class="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">About this demo</h2>
+    <p>The same demo with the simplest SVG possible. See also the
+      <a href="../full/index.xhtml">full version</a>, with shapes for the speech balloons and
+      sound effects.</p>
+    <ul>
+      <li>The image is one JPEG covering both pages of the spread.</li>
+      <li>The SVG is the only structure: there is no separate list of descriptions.
+        Each panel is a group in the SVG, in reading order, named "Panel 1" to "Panel 14".
+        Its description and dialogue are HTML inside the group (<code>&lt;foreignObject&gt;</code>),
+        so screen readers read the comic panel by panel, with nothing to look up.</li>
+      <li>Each panel's highlight is a rectangle (<code>&lt;rect&gt;</code>), drawn over the image.</li>
+      <li>The text sits invisibly over its panel. "Show text on the image" makes it visible,
+        and the text being spoken is highlighted too.</li>
+      <li>The audio is synchronized with the panels and their text, and playback proceeds
+        panel by panel.</li>
+      <li>Descriptions are skippable during playback (the Descriptions checkbox).</li>
+    </ul>
+  </section>
 
-<div class="controls">
-  <button id="toggle" type="button" aria-controls="spread" hidden="hidden">Show whole page</button>
-</div>
+  <div class="controls">
+    <label class="option"><input id="show-text" type="checkbox" /> Show text on the image</label>
+  </div>
 
-<!-- Playback toolbar, fixed to the bottom of the screen by the CSS. -->
-<div class="playback" role="region" aria-label="Playback">
-  <label id="read-descriptions" class="option" hidden="hidden"><input type="checkbox" checked="checked"/> Descriptions</label>
-  <audio id="narration" src="wuffle.mp3" preload="auto" controls="controls">
-    <track id="panels-track" kind="metadata" label="Panels" src="panels.vtt" default="default"/>
-    <track id="descriptions-track" kind="metadata" label="Descriptions" src="descriptions.vtt" default="default"/>
-    <track id="dialog-track" kind="metadata" label="Dialogue" src="dialog.vtt" default="default"/>
-  </audio>
-</div>
+  <!-- Playback toolbar, fixed to the bottom of the screen by the CSS. -->
+  <div class="playback" role="region" aria-label="Playback">
+    <label id="read-descriptions" class="option" hidden="hidden"><input type="checkbox" checked="checked" />
+      Descriptions</label>
+    <audio id="narration" src="wuffle.mp3" preload="auto" controls="controls">
+      <track id="panels-track" kind="metadata" label="Panels" src="panels.vtt" default="default" />
+      <track id="descriptions-track" kind="metadata" label="Descriptions" src="descriptions.vtt" default="default" />
+      <track id="dialog-track" kind="metadata" label="Dialogue" src="dialog.vtt" default="default" />
+    </audio>
+  </div>
 
-<!-- The simplest form: one <image> and a <rect> per panel. Each panel's <g> has the
-     id (#p1 … #p14) that the audio's cues and fragment links point at, a <title> for its
-     name, and aria-details pointing to its list item. Panel view shows each panel by
-     drawing the image again in an SVG whose viewBox is that panel's rectangle.
-     The player, styles and MP3 are copies of the full version's. The cues are this page's
-     own: panels.vtt selects each panel's region and list item, and
-     descriptions.vtt and dialog.vtt select each piece's text. The player only highlights
-     what the cues select. -->
+  <!-- The SVG is the whole structure, in its simplest form. Each panel is a <g role="group">
+     named by its <title>, in reading order, holding a <rect> for its highlight and its text
+     as HTML in a <foreignObject>: the description, then each line of dialogue, sound effect
+     and caption box. The text is drawn invisibly over the panel (see style.css).
+     Player: wuffle.mp3 with three metadata tracks. Each cue's JSON payload selects what to
+     highlight: panels.vtt the panel's group, descriptions.vtt and dialog.vtt the text being
+     spoken, as the panel's group refined by a CSS selector.
+     The tracks only load over http(s), not from file://.
+     EPUB SSV comics terms are defined at https://www.w3.org/TR/epub-ssv/#sec-comics. -->
 
-<figure id="spread" class="spread" epub:type="panel-group" aria-labelledby="title">
-
-  <svg xmlns="http://www.w3.org/2000/svg" class="art"
-       viewBox="0 0 1280 894" role="group">
-    <image href="wuffle-comic.jpg" width="1280" height="894" aria-hidden="true"/>
-    <g id="p1" class="region" epub:type="panel" role="img" aria-labelledby="p1-t" aria-details="p1-d">
+  <svg xmlns="http://www.w3.org/2000/svg" id="spread" class="art" viewBox="0 0 1280 894" epub:type="panel-group"
+    role="group" aria-labelledby="title">
+    <image href="wuffle-comic.jpg" width="1280" height="894" aria-hidden="true" />
+    <g id="p1" class="region" epub:type="panel" role="group" aria-labelledby="p1-t">
       <title id="p1-t">Panel 1</title>
-      <rect x="58" y="63" width="255" height="196"/>
+      <rect class="panel" aria-hidden="true" x="58" y="63" width="255" height="196" />
+      <foreignObject class="text" x="58" y="63" width="255" height="196">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <span epub:type="pagebreak" role="doc-pagebreak" id="page10" aria-label="10" />
+          <p>The moon shines over a building with a mailbox labeled “Deb.” Two voices talk inside.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">So you brought this hat out of the dream, eh?</q></span>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">Yeah, there’s a name inside the hat, too.</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p2" class="region" epub:type="panel" role="img" aria-labelledby="p2-t" aria-details="p2-d">
+    <g id="p2" class="region" epub:type="panel" role="group" aria-labelledby="p2-t">
       <title id="p2-t">Panel 2</title>
-      <rect x="322" y="63" width="259" height="196"/>
+      <rect class="panel" aria-hidden="true" x="322" y="63" width="259" height="196" />
+      <foreignObject class="text" x="322" y="63" width="259" height="196">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Debbita searches at a desktop computer while Wuffle and Pui Pui, a hedgehog, look on.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">Fred… Quacker…</q></span>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">…Since when have you had a computer, Deb?</q></span>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">The author gave it to me just for this episode, hehe.</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p3" class="region" epub:type="panel" role="img" aria-labelledby="p3-t" aria-details="p3-d">
+    <g id="p3" class="region" epub:type="panel" role="group" aria-labelledby="p3-t">
       <title id="p3-t">Panel 3</title>
-      <rect x="58" y="274" width="159" height="229"/>
+      <rect class="panel" aria-hidden="true" x="58" y="274" width="159" height="229" />
+      <foreignObject class="text" x="58" y="274" width="159" height="229">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle’s eyes widen and his mouth drops open.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">Found him!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p4" class="region" epub:type="panel" role="img" aria-labelledby="p4-t" aria-details="p4-d">
+    <g id="p4" class="region" epub:type="panel" role="group" aria-labelledby="p4-t">
       <title id="p4-t">Panel 4</title>
-      <rect x="224" y="273" width="199" height="230"/>
+      <rect class="panel" aria-hidden="true" x="224" y="273" width="199" height="230" />
+      <foreignObject class="text" x="224" y="273" width="199" height="230">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Fred Quacker peers out from behind a hockey mask under a broad-brimmed hat.</p>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">Yes! That’s him!</q></span>
+          <small epub:type="text-area">Fred Quacker is a special character in this episode, who wears a hockey mask and a glove with knives on each finger.</small>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p5" class="region" epub:type="panel" role="img" aria-labelledby="p5-t" aria-details="p5-d">
+    <g id="p5" class="region" epub:type="panel" role="group" aria-labelledby="p5-t">
       <title id="p5-t">Panel 5</title>
-      <rect x="429" y="273" width="155" height="230"/>
+      <rect class="panel" aria-hidden="true" x="429" y="273" width="155" height="230" />
+      <foreignObject class="text" x="429" y="273" width="155" height="230">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle reels while Debbita stares at the screen with her mouth open.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">And his target is Wuffle.</q></span>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">What?! Why me?!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p6" class="region" epub:type="panel" role="img" aria-labelledby="p6-t" aria-details="p6-d">
+    <g id="p6" class="region" epub:type="panel" role="group" aria-labelledby="p6-t">
       <title id="p6-t">Panel 6</title>
-      <rect x="58" y="515" width="299" height="317"/>
+      <rect class="panel" aria-hidden="true" x="58" y="515" width="299" height="317" />
+      <foreignObject class="text" x="58" y="515" width="299" height="317">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Debbita sweats as she explains what the search turned up.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">I don’t know, but it says that the only way to stop him is to fight him in the dream!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p7" class="region" epub:type="panel" role="img" aria-labelledby="p7-t" aria-details="p7-d">
+    <g id="p7" class="region" epub:type="panel" role="group" aria-labelledby="p7-t">
       <title id="p7-t">Panel 7</title>
-      <rect x="365" y="515" width="220" height="316"/>
+      <rect class="panel" aria-hidden="true" x="365" y="515" width="220" height="316" />
+      <foreignObject class="text" x="365" y="515" width="220" height="316">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle clutches his head with both hands and shouts.</p>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">I, I don’t understand!</q></span>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">No, just no!</q></span>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">This is crazy!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p8" class="region" epub:type="panel" role="img" aria-labelledby="p8-t" aria-details="p8-d">
+    <g id="p8" class="region" epub:type="panel" role="group" aria-labelledby="p8-t">
       <title id="p8-t">Panel 8</title>
-      <rect x="699" y="63" width="208" height="163"/>
+      <rect class="panel" aria-hidden="true" x="699" y="63" width="208" height="163" />
+      <foreignObject class="text" x="699" y="63" width="208" height="163">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <span epub:type="pagebreak" role="doc-pagebreak" id="page11" aria-label="11" />
+          <p>Pui Pui and Debbita look alarmed and try to get his attention.</p>
+          <span class="line"><span class="speaker">Pui Pui:</span> <q epub:type="balloon" data-speaker="pui-pui">Wuffle, pull yourself together!</q></span>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">Be careful!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p9" class="region" epub:type="panel" role="img" aria-labelledby="p9-t" aria-details="p9-d">
+    <g id="p9" class="region" epub:type="panel" role="group" aria-labelledby="p9-t">
       <title id="p9-t">Panel 9</title>
-      <rect x="913" y="63" width="152" height="164"/>
+      <rect class="panel" aria-hidden="true" x="913" y="63" width="152" height="164" />
+      <foreignObject class="text" x="913" y="63" width="152" height="164">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle squeezes his eyes shut and puts his hands over his ears.</p>
+          <span class="line"><span class="speaker">Wuffle:</span> <q epub:type="balloon" data-speaker="wuffle">No! I won’t listen!</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p10" class="region" epub:type="panel" role="img" aria-labelledby="p10-t" aria-details="p10-d">
+    <g id="p10" class="region" epub:type="panel" role="group" aria-labelledby="p10-t">
       <title id="p10-t">Panel 10</title>
-      <rect x="1071" y="63" width="149" height="165"/>
+      <rect class="panel" aria-hidden="true" x="1071" y="63" width="149" height="165" />
+      <foreignObject class="text" x="1071" y="63" width="149" height="165">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>A close-up shows Wuffle’s foot stepping on a rake.</p>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p11" class="region" epub:type="panel" role="img" aria-labelledby="p11-t" aria-details="p11-d">
+    <g id="p11" class="region" epub:type="panel" role="group" aria-labelledby="p11-t">
       <title id="p11-t">Panel 11</title>
-      <rect x="700" y="221" width="252" height="227"/>
+      <rect class="panel" aria-hidden="true" x="700" y="221" width="252" height="227" />
+      <foreignObject class="text" x="700" y="221" width="252" height="227">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle’s eyes bulge as the rake handle swings up and smacks him in the face.</p>
+          <i epub:type="sound-area">Thwack!</i>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p12" class="region" epub:type="panel" role="img" aria-labelledby="p12-t" aria-details="p12-d">
+    <g id="p12" class="region" epub:type="panel" role="group" aria-labelledby="p12-t">
       <title id="p12-t">Panel 12</title>
-      <rect x="963" y="238" width="257" height="214"/>
+      <rect class="panel" aria-hidden="true" x="963" y="238" width="257" height="214" />
+      <foreignObject class="text" x="963" y="238" width="257" height="214">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle tumbles to the floor in front of Pui Pui and Debbita.</p>
+          <i epub:type="sound-area">Thud!</i>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">Poor Wuffle… I tried to tell him to be careful…</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p13" class="region" epub:type="panel" role="img" aria-labelledby="p13-t" aria-details="p13-d">
+    <g id="p13" class="region" epub:type="panel" role="group" aria-labelledby="p13-t">
       <title id="p13-t">Panel 13</title>
-      <rect x="697" y="465" width="523" height="178"/>
+      <rect class="panel" aria-hidden="true" x="697" y="465" width="523" height="178" />
+      <foreignObject class="text" x="697" y="465" width="523" height="178">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Wuffle lies on his side with stars circling his head and his tongue hanging out.</p>
+          <span class="line"><span class="speaker">Debbita:</span> <q epub:type="balloon" data-speaker="debbita">Oh well, at least he’s sleeping. Let’s take care of him while he’s asleep, shall we?</q></span>
+          <span class="line"><span class="speaker">Pui Pui:</span> <q epub:type="balloon" data-speaker="pui-pui">Alright.</q></span>
+        </div>
+      </foreignObject>
     </g>
-    <g id="p14" class="region" epub:type="panel" role="img" aria-labelledby="p14-t" aria-details="p14-d">
+    <g id="p14" class="region" epub:type="panel" role="group" aria-labelledby="p14-t">
       <title id="p14-t">Panel 14</title>
-      <rect x="696" y="653" width="525" height="179"/>
+      <rect class="panel" aria-hidden="true" x="696" y="653" width="525" height="179" />
+      <foreignObject class="text" x="696" y="653" width="525" height="179">
+        <div xmlns="http://www.w3.org/1999/xhtml">
+          <p>Dark shapes and puffs of cloud streak diagonally across the panel.</p>
+          <i epub:type="sound-area">Wissss!</i>
+        </div>
+      </foreignObject>
     </g>
   </svg>
 
-  <figcaption>
-    <ol class="captions" role="list">
-      <li id="p1-d"><span epub:type="pagebreak" role="doc-pagebreak" id="page10" aria-label="10"></span><span class="visually-hidden">Panel 1.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 63 255 196" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>The moon shines over a building with a mailbox labeled “Deb.” Two voices talk inside.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p1-b1-d" epub:type="balloon" data-speaker="debbita">So you brought this hat out of the dream, eh?</q></span>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p1-b2-d" epub:type="balloon" data-speaker="wuffle">Yeah, there’s a name inside the hat, too.</q></span>
-      </li>
-      <li id="p2-d"><span class="visually-hidden">Panel 2.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="322 63 259 196" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Debbita searches at a desktop computer while Wuffle and Pui Pui, a hedgehog, look on.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p2-b1-d" epub:type="balloon" data-speaker="debbita">Fred… Quacker…</q></span>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p2-b2-d" epub:type="balloon" data-speaker="wuffle">…Since when have you had a computer, Deb?</q></span>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p2-b3-d" epub:type="balloon" data-speaker="debbita">The author gave it to me just for this episode, hehe.</q></span>
-      </li>
-      <li id="p3-d"><span class="visually-hidden">Panel 3.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 274 159 229" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle’s eyes widen and his mouth drops open.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p3-b1-d" epub:type="balloon" data-speaker="debbita">Found him!</q></span>
-      </li>
-      <li id="p4-d"><span class="visually-hidden">Panel 4.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="224 273 199 230" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Fred Quacker peers out from behind a hockey mask under a broad-brimmed hat.</p>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p4-b1-d" epub:type="balloon" data-speaker="wuffle">Yes! That’s him!</q></span>
-        <small epub:type="text-area">Fred Quacker is a special character in this episode, who
-          wears a hockey mask and a glove with knives on each finger.</small>
-      </li>
-      <li id="p5-d"><span class="visually-hidden">Panel 5.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="429 273 155 230" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle reels while Debbita stares at the screen with her mouth open.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p5-b1-d" epub:type="balloon" data-speaker="debbita">And his target is Wuffle.</q></span>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p5-b2-d" epub:type="balloon" data-speaker="wuffle">What?! Why me?!</q></span>
-      </li>
-      <li id="p6-d"><span class="visually-hidden">Panel 6.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 515 299 317" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Debbita sweats as she explains what the search turned up.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p6-b1-d" epub:type="balloon" data-speaker="debbita">I don’t know, but it says that the only way to stop him is to
-          fight him in the dream!</q></span>
-      </li>
-      <li id="p7-d"><span class="visually-hidden">Panel 7.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="365 515 220 316" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle clutches his head with both hands and shouts.</p>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b1-d" epub:type="balloon" data-speaker="wuffle">I, I don’t understand!</q></span>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b2-d" epub:type="balloon" data-speaker="wuffle">No, just no!</q></span>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b3-d" epub:type="balloon" data-speaker="wuffle">This is crazy!</q></span>
-      </li>
-      <li id="p8-d"><span epub:type="pagebreak" role="doc-pagebreak" id="page11" aria-label="11"></span><span class="visually-hidden">Panel 8.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="699 63 208 163" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Pui Pui and Debbita look alarmed and try to get his attention.</p>
-        <span class="line"><span class="speaker">Pui Pui:</span> <q id="p8-b1-d" epub:type="balloon" data-speaker="pui-pui">Wuffle, pull yourself together!</q></span>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p8-b2-d" epub:type="balloon" data-speaker="debbita">Be careful!</q></span>
-      </li>
-      <li id="p9-d"><span class="visually-hidden">Panel 9.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="913 63 152 164" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle squeezes his eyes shut and puts his hands over his ears.</p>
-        <span class="line"><span class="speaker">Wuffle:</span> <q id="p9-b1-d" epub:type="balloon" data-speaker="wuffle">No! I won’t listen!</q></span>
-      </li>
-      <li id="p10-d"><span class="visually-hidden">Panel 10.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="1071 63 149 165" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>A close-up shows Wuffle’s foot stepping on a rake.</p>
-      </li>
-      <li id="p11-d"><span class="visually-hidden">Panel 11.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="700 221 252 227" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle’s eyes bulge as the rake handle swings up and smacks him in the face.</p>
-        <i id="p11-s1-d" epub:type="sound-area">Thwack!</i>
-      </li>
-      <li id="p12-d"><span class="visually-hidden">Panel 12.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="963 238 257 214" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle tumbles to the floor in front of Pui Pui and Debbita.</p>
-        <i id="p12-s1-d" epub:type="sound-area">Thud!</i>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p12-b1-d" epub:type="balloon" data-speaker="debbita">Poor Wuffle… I tried to tell him to be careful…</q></span>
-      </li>
-      <li id="p13-d"><span class="visually-hidden">Panel 13.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="697 465 523 178" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Wuffle lies on his side with stars circling his head and his tongue hanging out.</p>
-        <span class="line"><span class="speaker">Debbita:</span> <q id="p13-b1-d" epub:type="balloon" data-speaker="debbita">Oh well, at least he’s sleeping. Let’s take care of him while he’s
-          asleep, shall we?</q></span>
-        <span class="line"><span class="speaker">Pui Pui:</span> <q id="p13-b2-d" epub:type="balloon" data-speaker="pui-pui">Alright.</q></span>
-      </li>
-      <li id="p14-d"><span class="visually-hidden">Panel 14.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="696 653 525 179" aria-hidden="true"><image href="wuffle-comic.jpg" width="1280" height="894"/></svg>
-        <p>Dark shapes and puffs of cloud streak diagonally across the panel.</p>
-        <i id="p14-s1-d" epub:type="sound-area">Wissss!</i>
-      </li>
-    </ol>
-  </figcaption>
-
-</figure>
-
-<script src="player.js"></script>
+  <script src="player.js"></script>
 
 </body>
+
 </html>

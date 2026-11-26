@@ -2,9 +2,9 @@
 
 // --- View toggle ------------------------------------------------------------
 // The CSS picks page view or panel view by screen width. The button overrides
-// that by setting data-view on <body>.
-{
-  const toggle = document.getElementById('toggle');
+// that by setting data-view on <body>. (A page with only one view has no button.)
+const toggle = document.getElementById('toggle');
+if (toggle) {
   const wide = matchMedia('(min-width: 48em)');
 
   const currentView = () => document.body.dataset.view || (wide.matches ? 'page' : 'panels');
@@ -176,12 +176,12 @@
 
   // Each panel's button is ▶ (play) or, while that panel is playing, ⏸ (pause).
   // Play on the panel you paused in resumes; on any other panel it starts that one.
-  // panels.vtt numbers its cues in panel order, so a cue's id is its panel number.
+  // Panels are numbered by their order in the panels track.
   function updateButtons() {
     document.querySelectorAll('.play-panel').forEach((button) => {
       const playing = button.cue === current && !audio.paused;
       button.textContent = playing ? '⏸︎' : '▶︎';   // ⏸ or ▶, as text not emoji
-      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} panel ${button.cue.id}`);
+      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} panel ${panelCues.indexOf(button.cue) + 1}`);
     });
   }
   ['play', 'pause', 'ended'].forEach((e) => audio.addEventListener(e, updateButtons));

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Pre-record the Wuffle demo with Azure TTS and write matching WebVTT files.
 
-Reads each panel's list item in ../demo/full/index.xhtml in order. A panel's list item is
-the one its region on the comic points to with aria-details.
+Reads the panels in ../demo/full/index.xhtml in order: each panel is a
+<g role="group"> in the SVG, holding its text as HTML (in <foreignObject>).
 The description text and caption boxes use the narrator voice, sound effects use
 the sfx voice, and each balloon (<q>) uses the voice for its data-speaker value. Voices are set in
 voices.json, which can also give a line its own style, rate or pitch, keyed by its text,
@@ -11,18 +11,15 @@ or a "file" (a recorded sound, relative to this folder) to use in place of speec
 Each piece is synthesized separately, so timings come from the audio's exact
 length, not from estimates. The pieces are joined with short pauses into one file.
 Each demo (../demo/full/, ../demo/simple/) gets a copy of the audio and its own three
-WebVTT files, next to its index.xhtml, all timed against the same audio. Each cue's payload is JSON
-listing everything to highlight while it plays: one selector, or an array of them.
-  panels.vtt        one cue per panel: its region on the comic and its list item
-  descriptions.vtt  one cue per description (the <p> in each list item): its text
-  dialog.vtt        one cue per balloon, sound effect or caption box: its text, and
-                    every drawing of its shape, if a shape points to the text with
-                    aria-details
-Text is selected by id (FragmentSelector), or as the list item refined by a
-CssSelector (":scope > p:nth-of-type(1)"). A region with an id is selected by it; a
-shape drawn with <use> is selected by its href (use[href="#p2-b1-shape"]), which
-also matches its copy in the panel's crop. Both pages must have the same text, since
-they have the same audio.
+WebVTT files, next to its index.xhtml, all timed against the same audio. Each cue's
+payload is JSON with a selector for what to highlight while it plays:
+  panels.vtt        one cue per panel: the panel's group
+  descriptions.vtt  one cue per description (<p>)
+  dialog.vtt        one cue per balloon, sound effect or caption box
+A piece inside a balloon's or sound effect's group (<g id>, holding its shape and
+text) is selected by that group. Otherwise it is selected as the panel's group refined
+by a CssSelector, e.g. ":scope > foreignObject:nth-of-type(1) > div:nth-of-type(1) >
+p:nth-of-type(1)". Both pages must have the same text, since they have the same audio.
 
 Setup: set these in the shell, or in a .env file next to this script
 (values already set in the shell win):
@@ -32,8 +29,8 @@ Setup: set these in the shell, or in a .env file next to this script
 Usage:
   python3 build_audio.py --list-voices [en-US]   # show available voices
   python3 build_audio.py --dry-run               # show what would be spoken, no API calls
-  python3 build_audio.py                         # write, in ../demo/full/ and
-                                                 #   ../demo/simple/: wuffle.mp3,
+  python3 build_audio.py                         # write, in each ../demo/<name>/:
+                                                 #   wuffle.mp3,
                                                  #   panels.vtt, descriptions.vtt, dialog.vtt
 
 Clips are cached in .cache/, keyed by voice and text, so a rerun only pays for
@@ -54,7 +51,7 @@ import sys
 import urllib.error
 import urllib.request
 import wave
-from html.parser import HTMLParser
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,123 +71,54 @@ SPEAKER_NAMES = {"narrator": "Narrator", "sfx": "Sound effect",
 
 # --- Reading the page -------------------------------------------------------
 
-class SegmentParser(HTMLParser):
-    """Splits each panel description into spoken pieces, in document order, and
-    records a selector for each one. Also collects the aria-details links
-    (self.links: id of the text -> selectors for what points to it).
-
-    The description (<p>) and caption boxes (<small>) are narrator pieces; sound
-    effects (epub:type="sound-area") use the "sfx" voice; each <q> is a piece for its
-    data-speaker. The crop <svg>, the visible speaker labels and the
-    screen-reader-only "Panel N" are skipped.
-
-    Selectors: an element with an id is selected by it (FragmentSelector); otherwise
-    the list item is selected and refined with a CssSelector for the child,
-    e.g. ":scope > p:nth-of-type(1)".
-    """
-
-    SPOKEN = ("p", "q", "i", "small")
-
-    def __init__(self):
-        super().__init__()
-        self.segments = []
-        self.links = {}
-        self.panel = None      # id of the panel's list item while inside it
-        self.stack = []        # open elements inside the list item
-        self.counts = {}       # tag -> how many direct children of that type so far
-        self.loose = ""        # text directly in the list item, outside any element
-        self.capture = None    # [segment, tag, depth]
-        self.skip = None       # [tag, depth]
-
-    def selector(self, tag, attrs, direct):
-        if attrs.get("id"):
-            return {"type": "FragmentSelector", "value": attrs["id"]}
-        if not direct:
-            raise ValueError(f"{self.panel}: a nested <{tag}> needs an id to be selected")
-        n = self.counts.get(tag, 0) + 1
-        self.counts[tag] = n
-        return {"type": "FragmentSelector", "value": self.panel,
-                "refinedBy": {"type": "CssSelector", "value": f":scope > {tag}:nth-of-type({n})"}}
-
-    def flush_loose(self):
-        if self.loose.strip():
-            self.segments.append({"panel": self.panel, "speaker": "narrator", "text": self.loose,
-                                  "selector": {"type": "FragmentSelector", "value": self.panel}})
-        self.loose = ""
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if attrs.get("aria-details"):
-            if attrs.get("id"):
-                sel = {"type": "FragmentSelector", "value": attrs["id"]}
-            elif tag == "use" and attrs.get("href"):
-                sel = {"type": "CssSelector", "value": f'use[href="{attrs["href"]}"]'}
-            else:
-                raise ValueError(f"<{tag} aria-details={attrs['aria-details']!r}> needs an id or href")
-            for ref in attrs["aria-details"].split():
-                self.links.setdefault(ref, []).append(sel)
-        if self.panel is None:
-            if tag == "li" and attrs.get("id") in self.links:
-                self.panel, self.stack, self.counts = attrs["id"], [], {}
-            return
-        direct = not self.stack
-        self.stack.append(tag)
-        if direct and tag not in self.SPOKEN:
-            self.counts[tag] = self.counts.get(tag, 0) + 1
-        for state in (self.skip, self.capture):
-            if state and tag == state[-2]:
-                state[-1] += 1
-        if self.skip or self.capture:
-            return
-        if tag == "svg" or attrs.get("class") in ("speaker", "visually-hidden"):
-            self.skip = [tag, 1]
-        elif tag in self.SPOKEN:
-            self.flush_loose()
-            speaker = attrs.get("data-speaker") or (
-                "sfx" if attrs.get("epub:type") == "sound-area" else "narrator")
-            seg = {"panel": self.panel, "speaker": speaker, "text": "",
-                   "selector": self.selector(tag, attrs, direct),
-                   "track": "descriptions" if tag == "p" else "dialog"}
-            self.segments.append(seg)
-            self.capture = [seg, tag, 1]
-
-    def handle_endtag(self, tag):
-        if self.panel is None:
-            return
-        if self.stack and self.stack[-1] == tag:
-            self.stack.pop()
-        for name in ("skip", "capture"):
-            state = getattr(self, name)
-            if state and tag == state[-2]:
-                state[-1] -= 1
-                if state[-1] == 0:
-                    setattr(self, name, None)
-                return
-        if tag == "li" and not self.skip and not self.capture:
-            self.flush_loose()
-            self.panel = None
-
-    def handle_data(self, data):
-        if self.panel is None or self.skip:
-            return
-        if self.capture:
-            self.capture[0]["text"] += data
-        else:
-            self.loose += data
+XHTML_NS = "{http://www.w3.org/1999/xhtml}"
+SVG_NS = "{http://www.w3.org/2000/svg}"
+EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
+SPOKEN = ("p", "q", "i", "small")
 
 
 def read_page(name):
-    """The page's spoken pieces, each with "targets": the selectors to highlight."""
-    parser = SegmentParser()
-    parser.feed((DEMO / name / "index.xhtml").read_text(encoding="utf-8"))
-    for seg in parser.segments:
-        seg["text"] = " ".join(seg["text"].split())
-        sel = seg["selector"]
-        shapes = parser.links.get(sel["value"], []) if "refinedBy" not in sel else []
-        seg["targets"] = [sel] + shapes
-        seg["panel_targets"] = parser.links[seg["panel"]] + [
-            {"type": "FragmentSelector", "value": seg["panel"]}]
-    return parser.segments
+    """The page's spoken pieces in reading order, each with "targets": the selectors
+    to highlight while it plays, and "panel_targets" for its panel.
+
+    Each panel is a <g role="group"> with an id. Inside it, in order, the spoken
+    elements: <p> (description) and <small> (caption box) in the narrator voice,
+    <i epub:type="sound-area"> in the sfx voice, and <q> in the voice for its
+    data-speaker. A piece inside a balloon's or sound effect's <g id> is selected by
+    that group (shape and text together); otherwise by the panel's group refined by
+    a CssSelector down to the element."""
+    root = ET.parse(DEMO / name / "index.xhtml").getroot()
+    parent = {child: el for el in root.iter() for child in el}
+
+    def step(el):
+        same = [c for c in parent[el] if c.tag == el.tag]
+        return f"{el.tag.split('}')[1]}:nth-of-type({same.index(el) + 1})"
+
+    segments = []
+    for region in root.iter(SVG_NS + "g"):
+        if region.get("role") != "group":
+            continue
+        panel = region.get("id")
+        for el in region.iter():
+            tag = el.tag.removeprefix(XHTML_NS)
+            if tag not in SPOKEN:
+                continue
+            path, up = [], el
+            while up is not region and not (up.tag == SVG_NS + "g" and up.get("id")):
+                path.insert(0, step(up))
+                up = parent[up]
+            sel = {"type": "FragmentSelector", "value": up.get("id")}
+            if up is region:
+                sel["refinedBy"] = {"type": "CssSelector", "value": ":scope > " + " > ".join(path)}
+            speaker = el.get("data-speaker") or (
+                "sfx" if el.get(EPUB_TYPE) == "sound-area" else "narrator")
+            segments.append({
+                "panel": panel, "speaker": speaker,
+                "text": " ".join("".join(el.itertext()).split()),
+                "selector": sel, "targets": [sel],
+                "track": "descriptions" if tag == "p" else "dialog",
+                "panel_targets": [{"type": "FragmentSelector", "value": panel}]})
+    return segments
 
 
 # --- Azure ------------------------------------------------------------------
