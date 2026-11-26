@@ -1,0 +1,275 @@
+body {
+  margin: 0;
+  padding: 1rem 1rem 6rem;   /* room at the bottom for the playback toolbar */
+  font: 100%/1.5 system-ui, sans-serif;
+}
+
+/* Keep scrolled-to items clear of the playback toolbar. */
+html {
+  scroll-padding-bottom: 6rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.controls button {
+  font: inherit;
+}
+
+/* Each panel's play button: a round arrow above the panel. */
+.play-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0 0 0 0.15rem;   /* nudge the triangle to look centred */
+  border: 1px solid #888;
+  border-radius: 50%;
+  background: #fff;
+  font: 1rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.play-panel:hover {
+  background: #eee;
+}
+
+/* Playback toolbar, fixed to the bottom of the screen: the Descriptions checkbox
+   and the browser's own audio controls as the timeline. */
+.playback {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-top: 1px solid #bbb;
+  box-shadow: 0 -2px 6px rgb(0 0 0 / 0.1);
+}
+
+#narration {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* The Descriptions checkbox, lined up with the buttons. */
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+/* Notes about the demo, above the controls. */
+.notes {
+  max-width: 48rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #999;
+  background: #f4f4f4;
+}
+
+.notes h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.notes ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Holds the shared image and shape definitions; takes no space. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.art,
+.crop {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Each balloon on its own line, with its speaker when known. */
+.captions q,
+.captions .line {
+  display: block;
+}
+
+.captions .line q {
+  display: inline;
+}
+
+.captions li > p {
+  margin: 0;
+}
+
+.speaker {
+  font-weight: bold;
+}
+
+/* Panels can be clicked to play them. */
+.region,
+.captions li {
+  cursor: pointer;
+}
+
+/* Regions are invisible until referenced. (The simple demo draws panels with <rect>.) */
+.region use,
+.region rect,
+.balloon,
+.sound {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 6;
+}
+
+/* A fragment link (#p3), a sync chunk that targets it, or the player
+   highlights the region. */
+.region:target > :is(use, rect):not(.balloon, .sound),
+.region.is-playing > :is(use, rect):not(.balloon, .sound) {
+  fill: rgb(255 230 0 / 0.2);
+  stroke: #c00;
+}
+
+/* The matching caption is highlighted too, since in panel view the region is hidden. */
+body:has(#p1:target) #p1-d,
+body:has(#p2:target) #p2-d,
+body:has(#p3:target) #p3-d,
+body:has(#p4:target) #p4-d,
+body:has(#p5:target) #p5-d,
+body:has(#p6:target) #p6-d,
+body:has(#p7:target) #p7-d,
+body:has(#p8:target) #p8-d,
+body:has(#p9:target) #p9-d,
+body:has(#p10:target) #p10-d,
+body:has(#p11:target) #p11-d,
+body:has(#p12:target) #p12-d,
+body:has(#p13:target) #p13-d,
+body:has(#p14:target) #p14-d,
+.captions li.is-playing {
+  outline: 4px solid #c00;
+  outline-offset: 4px;
+}
+
+/* The piece being spoken: a blue underline on its text, and for a balloon or sound
+   effect a blue outline on the comic and in the crop. */
+.balloon.is-speaking {
+  stroke: #0050d0;
+  stroke-width: 6;
+}
+
+/* Sound effects: each letter outlined, with a soft glow. */
+.sound.is-speaking {
+  stroke: #ffe680;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: url(#glow);
+}
+
+.captions .is-speaking {
+  background: rgb(0 80 208 / 0.12);
+  box-shadow: 0 2px 0 #0050d0;
+}
+
+/* The list item being played also gets a background. */
+.captions li.is-playing {
+  background: rgb(255 230 0 / 0.2);
+}
+
+/* Panel view: the default. The spread is hidden and each caption shows
+   its own panel, in a single column. */
+.art {
+  display: none;
+}
+
+.spread {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.captions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.captions li {
+  margin-bottom: 2.5rem;
+}
+
+.crop {
+  margin-bottom: 0.5rem;
+}
+
+/* Page view: the whole spread, with the captions as a numbered list below it.
+   It applies when the toggle chooses it (data-view="page") at any width,
+   or automatically from 48em up unless the toggle chose panel view.
+   The two blocks below are identical; CSS cannot combine a selector with a media query.
+   The breakpoint is in em, so text zoom also switches to panel view. */
+body[data-view="page"] .spread { max-width: 64rem; }
+body[data-view="page"] .art { display: block; }
+body[data-view="page"] .crop { display: none; }
+body[data-view="page"] .captions { margin-top: 1.5rem; padding-left: 1.5rem; list-style: decimal; }
+body[data-view="page"] .captions li { margin-bottom: 1rem; }
+
+@media (min-width: 48em) {
+  body:not([data-view]) .spread { max-width: 64rem; }
+  body:not([data-view]) .art { display: block; }
+  body:not([data-view]) .crop { display: none; }
+  body:not([data-view]) .captions { margin-top: 1.5rem; padding-left: 1.5rem; list-style: decimal; }
+  body:not([data-view]) .captions li { margin-bottom: 1rem; }
+}
+
+/* Side by side: in page view, when there is room, the spread stays in view on the
+   left while the list scrolls on the right. Applies whenever page view is showing
+   (chosen by the toggle, or automatic at this width) and panel view was not chosen. */
+@media (min-width: 60em) {
+  body:not([data-view="panels"]) .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+    gap: 2rem;
+    align-items: start;
+    max-width: 96rem;
+  }
+
+  body:not([data-view="panels"]) .art {
+    position: sticky;
+    top: 1rem;
+  }
+
+  body:not([data-view="panels"]) .captions {
+    margin-top: 0;
+  }
+}

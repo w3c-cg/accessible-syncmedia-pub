@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:12.688
+{"selector":[{"type":"FragmentSelector","value":"p1"},{"type":"FragmentSelector","value":"p1-d"}]}
+
+2
+00:00:13.488 --> 00:00:30.464
+{"selector":[{"type":"FragmentSelector","value":"p2"},{"type":"FragmentSelector","value":"p2-d"}]}
+
+3
+00:00:31.264 --> 00:00:36.564
+{"selector":[{"type":"FragmentSelector","value":"p3"},{"type":"FragmentSelector","value":"p3-d"}]}
+
+4
+00:00:37.364 --> 00:00:52.464
+{"selector":[{"type":"FragmentSelector","value":"p4"},{"type":"FragmentSelector","value":"p4-d"}]}
+
+5
+00:00:53.264 --> 00:01:03.089
+{"selector":[{"type":"FragmentSelector","value":"p5"},{"type":"FragmentSelector","value":"p5-d"}]}
+
+6
+00:01:03.889 --> 00:01:12.114
+{"selector":[{"type":"FragmentSelector","value":"p6"},{"type":"FragmentSelector","value":"p6-d"}]}
+
+7
+00:01:12.914 --> 00:01:23.952
+{"selector":[{"type":"FragmentSelector","value":"p7"},{"type":"FragmentSelector","value":"p7-d"}]}
+
+8
+00:01:24.752 --> 00:01:34.429
+{"selector":[{"type":"FragmentSelector","value":"p8"},{"type":"FragmentSelector","value":"p8-d"}]}
+
+9
+00:01:35.229 --> 00:01:43.104
+{"selector":[{"type":"FragmentSelector","value":"p9"},{"type":"FragmentSelector","value":"p9-d"}]}
+
+10
+00:01:43.904 --> 00:01:46.879
+{"selector":[{"type":"FragmentSelector","value":"p10"},{"type":"FragmentSelector","value":"p10-d"}]}
+
+11
+00:01:47.679 --> 00:01:53.063
+{"selector":[{"type":"FragmentSelector","value":"p11"},{"type":"FragmentSelector","value":"p11-d"}]}
+
+12
+00:01:53.863 --> 00:02:04.757
+{"selector":[{"type":"FragmentSelector","value":"p12"},{"type":"FragmentSelector","value":"p12-d"}]}
+
+13
+00:02:05.557 --> 00:02:19.214
+{"selector":[{"type":"FragmentSelector","value":"p13"},{"type":"FragmentSelector","value":"p13-d"}]}
+
+14
+00:02:20.014 --> 00:02:28.064
+{"selector":[{"type":"FragmentSelector","value":"p14"},{"type":"FragmentSelector","value":"p14-d"}]}

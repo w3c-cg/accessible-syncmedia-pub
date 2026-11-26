@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pre-record the Wuffle demo with Azure TTS and write matching WebVTT files.
 
-Reads each panel's description (<li id="pN-d">) in ../demo/index.xhtml in order.
+Reads each panel's list item in ../demo/full/index.xhtml in order. A panel's list item is
+the one its region on the comic points to with aria-details.
 The description text and caption boxes use the narrator voice, sound effects use
 the sfx voice, and each balloon (<q>) uses the voice for its data-speaker value. Voices are set in
 voices.json, which can also give a line its own style, rate or pitch, keyed by its text,
@@ -9,13 +10,19 @@ or a "file" (a recorded sound, relative to this folder) to use in place of speec
 
 Each piece is synthesized separately, so timings come from the audio's exact
 length, not from estimates. The pieces are joined with short pauses into one file.
-There are two WebVTT files, both timed against the same audio:
-descriptions.vtt has the descriptions (the <p> in each list item), and dialog.vtt
-has everything else (balloons, sound effects, caption boxes). Each has one cue per
-spoken piece, whose payload is JSON with a selector for that piece in the page,
-e.g. {"selector":{"type":"FragmentSelector","value":"p2-b1-d"}} for a balloon, or
-the list item refined by a CssSelector (":scope > p:nth-of-type(1)") for a
-description.
+Each demo (../demo/full/, ../demo/simple/) gets a copy of the audio and its own three
+WebVTT files, next to its index.xhtml, all timed against the same audio. Each cue's payload is JSON
+listing everything to highlight while it plays: one selector, or an array of them.
+  panels.vtt        one cue per panel: its region on the comic and its list item
+  descriptions.vtt  one cue per description (the <p> in each list item): its text
+  dialog.vtt        one cue per balloon, sound effect or caption box: its text, and
+                    every drawing of its shape, if a shape points to the text with
+                    aria-details
+Text is selected by id (FragmentSelector), or as the list item refined by a
+CssSelector (":scope > p:nth-of-type(1)"). A region with an id is selected by it; a
+shape drawn with <use> is selected by its href (use[href="#p2-b1-shape"]), which
+also matches its copy in the panel's crop. Both pages must have the same text, since
+they have the same audio.
 
 Setup: set these in the shell, or in a .env file next to this script
 (values already set in the shell win):
@@ -25,8 +32,9 @@ Setup: set these in the shell, or in a .env file next to this script
 Usage:
   python3 build_audio.py --list-voices [en-US]   # show available voices
   python3 build_audio.py --dry-run               # show what would be spoken, no API calls
-  python3 build_audio.py                         # write ../demo/audio/: wuffle.mp3,
-                                                 #   descriptions.vtt, dialog.vtt
+  python3 build_audio.py                         # write, in ../demo/full/ and
+                                                 #   ../demo/simple/: wuffle.mp3,
+                                                 #   panels.vtt, descriptions.vtt, dialog.vtt
 
 Clips are cached in .cache/, keyed by voice and text, so a rerun only pays for
 pieces that changed. Needs only the Python standard library; ffmpeg is used to
@@ -51,17 +59,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEMO = HERE.parent / "demo"
-PAGE = DEMO / "index.xhtml"
+PAGES = ["full", "simple"]     # ../demo/<name>/index.xhtml; the first is read for the audio
 VOICES = HERE / "voices.json"
 CACHE = HERE / ".cache"
-OUT_DIR = DEMO / "audio"
 OUT_NAME = "wuffle"
 
 OUTPUT_FORMAT = "riff-24khz-16bit-mono-pcm"
 PAUSE_WITHIN_PANEL = 0.35   # seconds between pieces in the same panel
 PAUSE_BETWEEN_PANELS = 0.8  # seconds before each new panel
 
-PANEL_ITEM = re.compile(r"^(p\d+)-d$")
 SPEAKER_NAMES = {"narrator": "Narrator", "sfx": "Sound effect",
                  "wuffle": "Wuffle", "debbita": "Debbita", "pui-pui": "Pui Pui"}
 
@@ -70,7 +76,8 @@ SPEAKER_NAMES = {"narrator": "Narrator", "sfx": "Sound effect",
 
 class SegmentParser(HTMLParser):
     """Splits each panel description into spoken pieces, in document order, and
-    records a selector for each one.
+    records a selector for each one. Also collects the aria-details links
+    (self.links: id of the text -> selectors for what points to it).
 
     The description (<p>) and caption boxes (<small>) are narrator pieces; sound
     effects (epub:type="sound-area") use the "sfx" voice; each <q> is a piece for its
@@ -78,7 +85,7 @@ class SegmentParser(HTMLParser):
     screen-reader-only "Panel N" are skipped.
 
     Selectors: an element with an id is selected by it (FragmentSelector); otherwise
-    the list item (pN-d) is selected and refined with a CssSelector for the child,
+    the list item is selected and refined with a CssSelector for the child,
     e.g. ":scope > p:nth-of-type(1)".
     """
 
@@ -87,7 +94,8 @@ class SegmentParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.segments = []
-        self.panel = None
+        self.links = {}
+        self.panel = None      # id of the panel's list item while inside it
         self.stack = []        # open elements inside the list item
         self.counts = {}       # tag -> how many direct children of that type so far
         self.loose = ""        # text directly in the list item, outside any element
@@ -101,21 +109,29 @@ class SegmentParser(HTMLParser):
             raise ValueError(f"{self.panel}: a nested <{tag}> needs an id to be selected")
         n = self.counts.get(tag, 0) + 1
         self.counts[tag] = n
-        return {"type": "FragmentSelector", "value": f"{self.panel}-d",
+        return {"type": "FragmentSelector", "value": self.panel,
                 "refinedBy": {"type": "CssSelector", "value": f":scope > {tag}:nth-of-type({n})"}}
 
     def flush_loose(self):
         if self.loose.strip():
             self.segments.append({"panel": self.panel, "speaker": "narrator", "text": self.loose,
-                                  "selector": {"type": "FragmentSelector", "value": f"{self.panel}-d"}})
+                                  "selector": {"type": "FragmentSelector", "value": self.panel}})
         self.loose = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if attrs.get("aria-details"):
+            if attrs.get("id"):
+                sel = {"type": "FragmentSelector", "value": attrs["id"]}
+            elif tag == "use" and attrs.get("href"):
+                sel = {"type": "CssSelector", "value": f'use[href="{attrs["href"]}"]'}
+            else:
+                raise ValueError(f"<{tag} aria-details={attrs['aria-details']!r}> needs an id or href")
+            for ref in attrs["aria-details"].split():
+                self.links.setdefault(ref, []).append(sel)
         if self.panel is None:
-            m = PANEL_ITEM.match(attrs.get("id") or "")
-            if tag == "li" and m:
-                self.panel, self.stack, self.counts = m.group(1), [], {}
+            if tag == "li" and attrs.get("id") in self.links:
+                self.panel, self.stack, self.counts = attrs["id"], [], {}
             return
         direct = not self.stack
         self.stack.append(tag)
@@ -163,11 +179,17 @@ class SegmentParser(HTMLParser):
             self.loose += data
 
 
-def read_segments():
+def read_page(name):
+    """The page's spoken pieces, each with "targets": the selectors to highlight."""
     parser = SegmentParser()
-    parser.feed(PAGE.read_text(encoding="utf-8"))
+    parser.feed((DEMO / name / "index.xhtml").read_text(encoding="utf-8"))
     for seg in parser.segments:
         seg["text"] = " ".join(seg["text"].split())
+        sel = seg["selector"]
+        shapes = parser.links.get(sel["value"], []) if "refinedBy" not in sel else []
+        seg["targets"] = [sel] + shapes
+        seg["panel_targets"] = parser.links[seg["panel"]] + [
+            {"type": "FragmentSelector", "value": seg["panel"]}]
     return parser.segments
 
 
@@ -294,11 +316,39 @@ def vtt_text(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def build(segments, voices):
+def payload(targets):
+    sel = targets[0] if len(targets) == 1 else targets
+    return json.dumps({"selector": sel}, ensure_ascii=False, separators=(",", ":"))
+
+
+def write_tracks(name, segments):
+    """Writes ../demo/<name>/panels.vtt, descriptions.vtt and dialog.vtt. segments are
+    that page's pieces, with start and end times."""
+    out = DEMO / name
+    panels = []
+    for seg in segments:
+        if panels and panels[-1]["id"] == seg["panel"]:
+            panels[-1]["end"] = seg["end"]
+        else:
+            panels.append({"id": seg["panel"], "start": seg["start"], "end": seg["end"],
+                           "targets": seg["panel_targets"]})
+    tracks = {"panels": panels,
+              "descriptions": [s for s in segments if s["track"] == "descriptions"],
+              "dialog": [s for s in segments if s["track"] == "dialog"]}
+    for track, cues in tracks.items():
+        lines = ["WEBVTT", ""]
+        for n, cue in enumerate(cues, 1):
+            lines += [str(n), f'{timestamp(cue["start"])} --> {timestamp(cue["end"])}',
+                      payload(cue["targets"]), ""]
+        (out / f"{track}.vtt").write_text("\n".join(lines), encoding="utf-8")
+    return {track: len(cues) for track, cues in tracks.items()}
+
+
+def build(pages, voices):
+    segments = pages[PAGES[0]]
     key, region = azure_settings()
-    OUT_DIR.mkdir(exist_ok=True)
-    wav_path = OUT_DIR / f"{OUT_NAME}.wav"
-    cues = []
+    CACHE.mkdir(exist_ok=True)
+    wav_path = CACHE / f"{OUT_NAME}.wav"
     params = None
     t = 0.0
 
@@ -326,40 +376,30 @@ def build(segments, voices):
             out.writeframes(frames)
             t += len(frames) / (params.sampwidth * params.nchannels) / params.framerate
             seg["start"], seg["end"] = start, t
-            if cues and cues[-1]["panel"] == seg["panel"]:
-                cues[-1]["end"] = t
-                cues[-1]["pieces"].append(seg)
-            else:
-                cues.append({"panel": seg["panel"], "start": start, "end": t, "pieces": [seg]})
             print(f'{timestamp(start)}  {seg["panel"]:<4} {seg["speaker"]:<9} {seg["text"][:50]}')
 
-    # Two files, descriptions and dialog: one numbered cue per spoken piece, in
-    # order, each with a one-line JSON payload whose selector points at the piece.
+    # Each page's tracks. The pages have the same pieces, so they share the times.
     counts = {}
-    for name in ("descriptions", "dialog"):
-        lines = ["WEBVTT", ""]
-        n = 0
-        for cue in cues:
-            for seg in cue["pieces"]:
-                if seg.get("track", "descriptions") != name:
-                    continue
-                n += 1
-                payload = json.dumps({"selector": seg["selector"]}, ensure_ascii=False,
-                                     separators=(",", ":"))
-                lines += [str(n), f'{timestamp(seg["start"])} --> {timestamp(seg["end"])}',
-                          payload, ""]
-        (OUT_DIR / f"{name}.vtt").write_text("\n".join(lines), encoding="utf-8")
-        counts[name] = n
+    for name, page_segments in pages.items():
+        for seg, timed in zip(page_segments, segments):
+            seg["start"], seg["end"] = timed["start"], timed["end"]
+        counts[name] = write_tracks(name, page_segments)
 
+    # The audio, made once and copied into each demo.
     audio_path = wav_path
     if shutil.which("ffmpeg"):
-        audio_path = OUT_DIR / f"{OUT_NAME}.mp3"
+        audio_path = CACHE / f"{OUT_NAME}.mp3"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path),
                         "-codec:a", "libmp3lame", "-b:a", "64k", str(audio_path)], check=True)
         wav_path.unlink()
+    for name in pages:
+        shutil.copyfile(audio_path, DEMO / name / audio_path.name)
+    audio_path.unlink()
 
-    print(f"\nWrote {audio_path} ({timestamp(t)})\n  and in {OUT_DIR}: "
-          f"descriptions.vtt ({counts['descriptions']} cues), dialog.vtt ({counts['dialog']} cues)")
+    print(f"\nAudio: {audio_path.name} ({timestamp(t)})")
+    for name, c in counts.items():
+        print(f"  {DEMO / name}: {audio_path.name}, "
+              + ", ".join(f"{k}.vtt ({v} cues)" for k, v in c.items()))
 
 
 def main():
@@ -376,7 +416,11 @@ def main():
 
     voices = json.loads(VOICES.read_text(encoding="utf-8"))
     lines = voices.pop("lines", {})
-    segments = read_segments()
+    pages = {name: read_page(name) for name in PAGES}
+    segments = pages[PAGES[0]]
+    for name, other in pages.items():
+        if [(s["text"], s["track"]) for s in other] != [(s["text"], s["track"]) for s in segments]:
+            sys.exit(f"{name}/index.xhtml does not have the same text as {PAGES[0]}/index.xhtml")
     missing = {s["speaker"] for s in segments} - voices.keys()
     if missing:
         sys.exit(f"voices.json has no voice for: {', '.join(sorted(missing))}")
@@ -396,7 +440,7 @@ def main():
         print(f"\n{len(segments)} pieces, {sum(len(s['text']) for s in segments)} characters")
         return
 
-    build(segments, voices)
+    build(pages, voices)
 
 
 if __name__ == "__main__":

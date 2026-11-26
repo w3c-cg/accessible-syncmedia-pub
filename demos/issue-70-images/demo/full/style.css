@@ -145,8 +145,9 @@ h1 {
   cursor: pointer;
 }
 
-/* Regions are invisible until referenced. */
+/* Regions are invisible until referenced. (The simple demo draws panels with <rect>.) */
 .region use,
+.region rect,
 .balloon,
 .sound {
   fill: transparent;
@@ -156,8 +157,8 @@ h1 {
 
 /* A fragment link (#p3), a sync chunk that targets it, or the player
    highlights the region. */
-.region:target > use:not(.balloon, .sound),
-.region.is-playing > use:not(.balloon, .sound) {
+.region:target > :is(use, rect):not(.balloon, .sound),
+.region.is-playing > :is(use, rect):not(.balloon, .sound) {
   fill: rgb(255 230 0 / 0.2);
   stroke: #c00;
 }
