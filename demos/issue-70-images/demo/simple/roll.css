@@ -1,0 +1,48 @@
+/* Panel view: the panels as a roll, one column, each scaled to the same width.
+   Written by build/build_roll.py from the panels in index.xhtml; don't edit.
+   On small screens it's the starting view, and the #other-view checkbox switches
+   to the other view. The two blocks are the same rules. */
+
+@media (min-width: 48em) {
+  body:has(#other-view:checked) {
+    .art { width: min(100%, 36rem); aspect-ratio: 1280 / 17782.859; }
+    .art > image { display: none; }
+    .art .piece { display: inline; }
+    #p1 { transform: translate(0, 0px) scale(5.02) translate(-58px, -63px); }
+    #p2 { transform: translate(0, 1023.843px) scale(4.942) translate(-322px, -63px); }
+    #p3 { transform: translate(0, 2032.492px) scale(8.05) translate(-58px, -274px); }
+    #p4 { transform: translate(0, 3916.014px) scale(6.432) translate(-224px, -273px); }
+    #p5 { transform: translate(0, 5435.411px) scale(8.258) translate(-429px, -273px); }
+    #p6 { transform: translate(0, 7374.766px) scale(4.281) translate(-58px, -515px); }
+    #p7 { transform: translate(0, 8771.822px) scale(5.818) translate(-365px, -515px); }
+    #p8 { transform: translate(0, 10650.368px) scale(6.154) translate(-699px, -63px); }
+    #p9 { transform: translate(0, 11693.445px) scale(8.421) translate(-913px, -63px); }
+    #p10 { transform: translate(0, 13114.497px) scale(8.591) translate(-1071px, -63px); }
+    #p11 { transform: translate(0, 14571.947px) scale(5.079) translate(-700px, -221px); }
+    #p12 { transform: translate(0, 15764.963px) scale(4.981) translate(-963px, -238px); }
+    #p13 { transform: translate(0, 16870.8px) scale(2.447) translate(-697px, -465px); }
+    #p14 { transform: translate(0, 17346.44px) scale(2.438) translate(-696px, -653px); }
+  }
+}
+
+@media not (min-width: 48em) {
+  body:not(:has(#other-view:checked)) {
+    .art { width: min(100%, 36rem); aspect-ratio: 1280 / 17782.859; }
+    .art > image { display: none; }
+    .art .piece { display: inline; }
+    #p1 { transform: translate(0, 0px) scale(5.02) translate(-58px, -63px); }
+    #p2 { transform: translate(0, 1023.843px) scale(4.942) translate(-322px, -63px); }
+    #p3 { transform: translate(0, 2032.492px) scale(8.05) translate(-58px, -274px); }
+    #p4 { transform: translate(0, 3916.014px) scale(6.432) translate(-224px, -273px); }
+    #p5 { transform: translate(0, 5435.411px) scale(8.258) translate(-429px, -273px); }
+    #p6 { transform: translate(0, 7374.766px) scale(4.281) translate(-58px, -515px); }
+    #p7 { transform: translate(0, 8771.822px) scale(5.818) translate(-365px, -515px); }
+    #p8 { transform: translate(0, 10650.368px) scale(6.154) translate(-699px, -63px); }
+    #p9 { transform: translate(0, 11693.445px) scale(8.421) translate(-913px, -63px); }
+    #p10 { transform: translate(0, 13114.497px) scale(8.591) translate(-1071px, -63px); }
+    #p11 { transform: translate(0, 14571.947px) scale(5.079) translate(-700px, -221px); }
+    #p12 { transform: translate(0, 15764.963px) scale(4.981) translate(-963px, -238px); }
+    #p13 { transform: translate(0, 16870.8px) scale(2.447) translate(-697px, -465px); }
+    #p14 { transform: translate(0, 17346.44px) scale(2.438) translate(-696px, -653px); }
+  }
+}

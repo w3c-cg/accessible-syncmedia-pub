@@ -23,9 +23,14 @@ h1 {
   background: #f4f4f4;
 }
 
-.notes h2 {
-  margin: 0 0 0.5rem;
+.notes summary {
   font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.notes[open] summary {
+  margin-bottom: 0.5rem;
 }
 
 .notes ul {
@@ -36,8 +41,13 @@ h1 {
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin-bottom: 1rem;
+}
+
+.controls button {
+  font: inherit;
 }
 
 /* Playback toolbar, fixed to the bottom of the screen: the Descriptions checkbox
@@ -70,13 +80,28 @@ h1 {
   gap: 0.35rem;
 }
 
-/* The comic, as large as fits. */
+/* The comic, as large as fits: the width, and the height above the playback
+   toolbar (1.432 is the spread's width/height). */
 .art {
   display: block;
-  width: 100%;
-  max-width: 96rem;
+  width: min(100%, 96rem, calc((100vh - 7rem) * 1.432));
   height: auto;
   margin: 0 auto;
+}
+
+/* Each panel's piece of the image is shown only in panel view (roll.css). */
+.art .piece {
+  display: none;
+}
+
+/* The view checkbox's label names the other view: panel view on wide screens,
+   the whole page on small ones, where panel view is the starting view. */
+@media (min-width: 48em) {
+  .on-narrow { display: none; }
+}
+
+@media not (min-width: 48em) {
+  .on-wide { display: none; }
 }
 
 /* Panels can be clicked to play them. */
@@ -97,6 +122,16 @@ h1 {
 .region.is-playing > .panel {
   fill: rgb(255 230 0 / 0.2);
   stroke: #c00;
+}
+
+/* A panel focused from the keyboard: a dashed outline in place of the focus ring. */
+.region:focus {
+  outline: none;
+}
+
+.region:focus-visible > .panel {
+  stroke: #0050d0;
+  stroke-dasharray: 12 6;
 }
 
 /* The balloon being spoken. */

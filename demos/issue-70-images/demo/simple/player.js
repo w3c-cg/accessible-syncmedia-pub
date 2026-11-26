@@ -1,25 +1,4 @@
-// View toggle and audio player for index.xhtml.
-
-// --- View toggle ------------------------------------------------------------
-// The CSS picks page view or panel view by screen width. The button overrides
-// that by setting data-view on <body>. (A page with only one view has no button.)
-const toggle = document.getElementById('toggle');
-if (toggle) {
-  const wide = matchMedia('(min-width: 48em)');
-
-  const currentView = () => document.body.dataset.view || (wide.matches ? 'page' : 'panels');
-  const updateLabel = () => {
-    toggle.textContent = currentView() === 'page' ? 'Show panel by panel' : 'Show whole page';
-  };
-
-  toggle.addEventListener('click', () => {
-    document.body.dataset.view = currentView() === 'page' ? 'panels' : 'page';
-    updateLabel();
-  });
-  wide.addEventListener('change', updateLabel);
-  updateLabel();
-  toggle.hidden = false;
-}
+// Audio player for index.xhtml. (The views are CSS only: style.css and roll.css.)
 
 // --- Player -----------------------------------------------------------------
 // The audio has three metadata tracks. Each cue's text is JSON whose "selector" is
@@ -47,10 +26,14 @@ if (toggle) {
   let range = null;        // { start, end } when playing a single panel
   let current = null;      // the panel cue being highlighted
 
-  for (const el of Object.values(tracks)) el.track.mode = 'hidden';
-  tracks.panels.track.addEventListener('cuechange', updatePanel);
-  tracks.descriptions.track.addEventListener('cuechange', updatePieces);
-  tracks.dialog.track.addEventListener('cuechange', updatePieces);
+  // The highlights follow the cues at the current time: updated when the tracks'
+  // cues change, and after every seek, since not every browser fires cuechange
+  // when a seek lands in the middle of a cue.
+  for (const el of Object.values(tracks)) {
+    el.track.mode = 'hidden';
+    el.track.addEventListener('cuechange', update);
+  }
+  audio.addEventListener('seeked', update);
 
   // Keep each track's cues once loaded: a track that's turned off has none, but we
   // still need the descriptions' times to skip them.
@@ -58,12 +41,16 @@ if (toggle) {
     el.readyState === HTMLTrackElement.LOADED ? fn() : el.addEventListener('load', fn);
   let panelCues = [];
   let descriptionCues = [];
+  let dialogCues = [];
   whenLoaded(tracks.panels, () => {
     panelCues = [...tracks.panels.track.cues];
-    addButtons();
+    makePlayable();
   });
   whenLoaded(tracks.descriptions, () => {
     descriptionCues = [...tracks.descriptions.track.cues];
+  });
+  whenLoaded(tracks.dialog, () => {
+    dialogCues = [...tracks.dialog.track.cues];
   });
 
   // The elements one selector selects: an id (FragmentSelector) or a CSS selector,
@@ -87,26 +74,37 @@ if (toggle) {
     elements.forEach((e) => e.classList.add(className));
   }
 
+  // Bring an element into view, unless it's all in view already: centred, or from
+  // its top if it's too tall to fit. The space above the playback toolbar is the
+  // window less the page's scroll-padding-bottom.
+  function reveal(el) {
+    const box = el.getBoundingClientRect();
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+    const room = innerHeight - padding;
+    if (box.top >= 0 && box.bottom <= room) return;
+    el.scrollIntoView({ block: box.height > room ? 'start' : 'center', behavior: 'smooth' });
+  }
+
   function showPanel(cue) {
     if (cue === current) return;
     current = cue;
     const elements = cue ? targets(cue) : [];
     mark('is-playing', elements);
-    elements.forEach((el) => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-    updateButtons();
+    elements.forEach(reveal);
   }
 
-  // Between panels, the last panel stays highlighted.
-  function updatePanel() {
-    const active = tracks.panels.track.activeCues;
-    if (!audio.ended && active && active.length) showPanel(active[0]);
-  }
+  // The cues that cover the current time.
+  const now = (cues) => cues.filter(
+    (cue) => cue.startTime <= audio.currentTime && audio.currentTime < cue.endTime);
 
-  function updatePieces() {
+  // Highlight the panel and the piece being spoken. Between panels, the last panel
+  // stays highlighted.
+  function update() {
     if (audio.ended) return;
-    const active = [tracks.descriptions, tracks.dialog]
-      .flatMap((el) => [...(el.track.activeCues || [])]);
-    mark('is-speaking', active.flatMap(targets));
+    const [panel] = now(panelCues);
+    if (panel) showPanel(panel);
+    const pieces = now([...(descriptionsOn.checked ? descriptionCues : []), ...dialogCues]);
+    mark('is-speaking', pieces.flatMap(targets));
   }
 
   // The time to play from instead of t, if t is at (or just before) a description
@@ -120,7 +118,7 @@ if (toggle) {
 
   descriptionsOn.addEventListener('change', () => {
     tracks.descriptions.track.mode = descriptionsOn.checked ? 'hidden' : 'disabled';
-    updatePieces();
+    update();
   });
 
   function finished() {
@@ -166,49 +164,38 @@ if (toggle) {
     audio.play();
   }
 
-  // Click anything a panel cue selects (its region on the comic, or its list item)
-  // to play just that panel. Clicks on buttons, and drags that select text, are left alone.
+  // Click anything a panel cue selects (its group in the SVG) to play just that
+  // panel. Clicks on controls, and drags that select text, are left alone.
   document.addEventListener('click', (event) => {
-    if (event.target.closest('button') || !getSelection().isCollapsed) return;
+    if (event.target.closest('button, input, label, audio') || !getSelection().isCollapsed) return;
     const cue = panelCues.find((c) => targets(c).some((el) => el.contains(event.target)));
     if (cue) playPanel(cue);
   });
 
-  // Each panel's button is ▶ (play) or, while that panel is playing, ⏸ (pause).
-  // Play on the panel you paused in resumes; on any other panel it starts that one.
-  // Panels are numbered by their order in the panels track.
-  function updateButtons() {
-    document.querySelectorAll('.play-panel').forEach((button) => {
-      const playing = button.cue === current && !audio.paused;
-      button.textContent = playing ? '⏸︎' : '▶︎';   // ⏸ or ▶, as text not emoji
-      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} panel ${panelCues.indexOf(button.cue) + 1}`);
-    });
-  }
-  ['play', 'pause', 'ended'].forEach((e) => audio.addEventListener(e, updateButtons));
-
-  // The button goes in the panel's text: the cue's target in the figcaption.
-  function addButtons() {
+  // From the keyboard, or a screen reader, each panel is focusable and says how to
+  // play it: Enter or Space plays it, like a click.
+  const HOW_TO_PLAY = 'Press Enter to play this panel';
+  function makePlayable() {
     for (const cue of panelCues) {
-      const item = targets(cue).find((el) => el.closest('figcaption'));
-      if (!item) continue;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'play-panel';
-      button.cue = cue;
-      button.addEventListener('click', () => {
-        if (cue !== current) playPanel(cue);
-        else if (audio.paused) audio.play();
-        else audio.pause();
-      });
-      item.insertBefore(button, item.querySelector('.crop'));
+      for (const el of targets(cue)) {
+        el.tabIndex = 0;
+        el.setAttribute('aria-description', HOW_TO_PLAY);
+        el.addEventListener('keydown', (event) => {
+          if (event.target !== el || (event.key !== 'Enter' && event.key !== ' ')) return;
+          event.preventDefault();
+          playPanel(cue);
+        });
+      }
     }
-    updateButtons();
   }
 
   // Show the Descriptions checkbox, unless the audio can't load.
   descriptionsOption.hidden = false;
   audio.addEventListener('error', () => {
     descriptionsOption.hidden = true;
-    document.querySelectorAll('.play-panel').forEach((b) => b.remove());
+    for (const el of panelCues.flatMap(targets)) {
+      el.removeAttribute('tabindex');
+      el.removeAttribute('aria-description');
+    }
   });
 }
