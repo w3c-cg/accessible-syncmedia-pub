@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:epub="http://www.idpf.org/2007/ops"
+      lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Wuffle, pages 10–11</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<h1 id="title">Wuffle, pages 10–11</h1>
+
+<section class="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">About this demo</h2>
+  <ul>
+    <li>The image is one JPEG covering both pages of the spread.</li>
+    <li>SVG uses the image in its entirety and defines regions within it. The JPEG is
+      never cut up or re-edited.</li>
+    <li>Regions can be any shape. Three are shown here: rectangles (most panels),
+      polygons (panel 11 and the speech balloons) and freeform paths (the letters of
+      the sound effects).</li>
+    <li>The audio is synchronized with the regions, and playback proceeds panel by panel.</li>
+    <li>Descriptions are skippable during playback (the Descriptions checkbox).</li>
+    <li>Each panel region is associated with its description and dialogue using ARIA
+      (<code>aria-details</code>), so they are available to screen readers.</li>
+  </ul>
+</section>
+
+<div class="controls">
+  <button id="toggle" type="button" aria-controls="spread" hidden="hidden">Show whole page</button>
+</div>
+
+<!-- Playback toolbar, fixed to the bottom of the screen by the CSS. -->
+<div class="playback" role="region" aria-label="Playback">
+  <label id="read-descriptions" class="option" hidden="hidden"><input type="checkbox" checked="checked"/> Descriptions</label>
+  <audio id="narration" src="audio/wuffle.mp3" preload="auto" controls="controls">
+    <track id="descriptions-track" kind="metadata" label="Descriptions" src="audio/descriptions.vtt" default="default"/>
+    <track id="dialog-track" kind="metadata" label="Dialogue" src="audio/dialog.vtt" default="default"/>
+  </audio>
+</div>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <image id="comic" href="wuffle-comic.jpg" width="1280" height="894"/>
+
+    <!-- A soft glow: the outline, blurred, under the outline itself. -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Each panel's shape, defined once. The page view region and the reading view crop both use it. -->
+    <rect id="p1-shape" x="58" y="63" width="255" height="196"/>
+    <rect id="p2-shape" x="322" y="63" width="259" height="196"/>
+    <rect id="p3-shape" x="58" y="274" width="159" height="229"/>
+    <rect id="p4-shape" x="224" y="273" width="199" height="230"/>
+    <rect id="p5-shape" x="429" y="273" width="155" height="230"/>
+    <rect id="p6-shape" x="58" y="515" width="299" height="317"/>
+    <rect id="p7-shape" x="365" y="515" width="220" height="316"/>
+    <rect id="p8-shape" x="699" y="63" width="208" height="163"/>
+    <rect id="p9-shape" x="913" y="63" width="152" height="164"/>
+    <rect id="p10-shape" x="1071" y="63" width="149" height="165"/>
+    <polygon id="p11-shape" points="700,239 826,239 836,229 870,224 902,221 893,239 952,239 952,448 700,448"/>
+    <rect id="p12-shape" x="963" y="238" width="257" height="214"/>
+    <rect id="p13-shape" x="697" y="465" width="523" height="178"/>
+    <rect id="p14-shape" x="696" y="653" width="525" height="179"/>
+
+    <!-- Each speech balloon's shape, traced from the art (tail included). -->
+    <polygon id="p1-b1-shape" points="61,67 225,67 236,73 243,81 246,89 246,99 242,108 235,116 222,122 183,124 61,124"/>
+    <polygon id="p1-b2-shape" points="176,151 181,135 189,128 195,126 247,116 282,115 309,117 309,172 256,175 200,173 183,165 178,159"/>
+    <polygon id="p2-b1-shape" points="326,67 461,66 445,99 422,110 331,98 326,93"/>
+    <polygon id="p2-b2-shape" points="446,89 455,73 468,66 576,66 576,113 549,133 456,106 448,99"/>
+    <polygon id="p2-b3-shape" points="444,240 450,226 476,194 577,212 577,255 447,255"/>
+    <polygon id="p3-b1-shape" points="119,317 129,278 212,278 212,332 124,334"/>
+    <polygon id="p4-b1-shape" points="227,277 335,277 333,327 317,330 227,329"/>
+    <polygon id="p5-b1-shape" points="455,293 462,283 474,276 577,276 578,325 558,346 468,318 457,308"/>
+    <polygon id="p5-b2-shape" points="433,441 515,438 522,442 528,499 434,499"/>
+    <polygon id="p6-b1-shape" points="61,519 352,519 352,593 269,622 75,587 61,579"/>
+    <polygon id="p7-b1-shape" points="371,536 374,529 386,519 469,519 479,527 482,534 482,543 474,554 435,570 384,557 373,546"/>
+    <polygon id="p7-b2-shape" points="494,534 498,526 508,519 579,519 579,567 534,574 500,554 494,545"/>
+    <polygon id="p7-b3-shape" points="368,750 457,745 467,749 467,827 368,827"/>
+    <polygon id="p8-b1-shape" points="702,66 794,66 797,84 789,122 702,122"/>
+    <polygon id="p8-b2-shape" points="783,197 788,187 904,183 903,222 897,226 789,222"/>
+    <polygon id="p9-b1-shape" points="916,181 920,176 926,174 1049,169 1061,174 1061,222 917,222"/>
+    <polygon id="p12-b1-shape" points="1068,256 1071,249 1080,242 1215,242 1216,271 1205,276 1146,286 1078,274 1070,268"/>
+    <polygon id="p13-b1-shape" points="699,590 700,582 743,579 825,581 852,584 872,588 891,596 901,605 907,621 904,630 891,638 700,636"/>
+    <polygon id="p13-b2-shape" points="1110,622 1113,615 1120,608 1132,602 1161,598 1191,599 1212,603 1216,606 1216,639 1121,639 1111,630"/>
+
+    <!-- Each sound effect's lettering, traced from the art: one outline per letter. -->
+    <path id="p11-s1-shape" d="M871,227 L873,229 L880,252 L882,251 L896,227 L886,249 L884,262 L905,307 L882,267 L880,269 L883,297 L883,304 L882,303 L881,286 L871,233Z M836,232 L838,233 L844,246 L860,271 L855,267 L847,256 L845,259 L856,285 L846,270 L830,240 L834,238Z M850,232 L852,233 L855,239 L856,232 L858,234 L864,251 L860,248 L859,251 L866,273 L868,275 L868,270 L872,270 L875,285 L871,281 L870,289 L850,236Z M824,251 L826,251 L841,275 L854,291 L851,290 L841,281 L839,282 L851,299 L819,270 L821,266 L828,273 L833,276 L834,275 L827,261 L822,255Z M770,254 L785,269 L788,270 L788,272 L784,269 L779,270 L786,277 L813,295 L812,296 L806,292 L804,293 L804,296 L811,303 L806,299 L800,297 L799,295 L801,293 L778,274 L776,275 L776,279 L790,291 L766,276 L772,275 L775,267 L775,264Z M802,256 L811,264 L807,264 L806,266 L827,287 L830,284 L836,289 L834,296 L832,296 L818,283 L815,285 L815,287 L823,295 L831,300 L827,307 L818,302 L820,297 L802,281 L797,277 L797,280 L792,277 L795,269 L809,281 L812,278 L799,264Z"/>
+    <path id="p12-s1-shape" d="M1060,390 L1063,411 L1059,413 L1059,425 L1062,435 L1058,436 L1056,434 L1058,431 L1057,417 L1054,416 L1050,424 L1048,418 L1050,418 L1054,412Z M1119,403 L1120,405 L1118,427 L1117,431 L1115,431Z M1127,405 L1128,407 L1123,429 L1122,426Z M1106,406 L1108,406 L1111,410 L1111,422 L1108,433 L1106,436 L1103,436 L1100,440 L1101,413 L1099,411Z M1074,407 L1075,423 L1078,436 L1074,437 L1073,429 L1071,427 L1068,430 L1070,442 L1065,442 L1066,424 L1063,417 L1067,416 L1067,425 L1071,425 L1071,412Z M1080,413 L1085,414 L1084,429 L1086,432 L1091,431 L1091,420 L1089,415 L1093,415 L1095,432 L1094,437 L1083,435 L1082,419Z"/>
+    <path id="p14-s1-shape" d="M855,706 L881,732 L880,733 L877,731 L873,731 L872,734 L877,743 L893,759 L896,761 L898,759 L894,749 L895,748 L902,754 L920,764 L932,773 L948,782 L955,784 L949,785 L947,787 L947,796 L962,810 L929,788 L916,782 L919,778 L928,781 L929,783 L924,783 L939,792 L942,790 L943,787 L942,784 L936,779 L904,759 L902,760 L906,771 L904,772 L869,742 L862,735 L867,733 L867,729 L864,721Z M769,722 L780,727 L782,729 L781,730 L772,725 L771,726 L774,731 L781,738 L810,760 L872,799 L881,802 L882,804 L878,803 L876,801 L849,790 L847,790 L844,793 L846,796 L855,801 L863,808 L907,830 L878,818 L839,796 L791,780 L787,781 L789,783 L807,792 L807,794 L779,779 L772,778 L772,772 L768,762 L769,761 L782,772 L801,781 L832,788 L838,788 L839,785 L768,735Z M914,727 L923,736 L940,746 L939,747 L934,744 L931,745 L931,747 L939,755 L945,758 L954,755 L980,774 L992,781 L995,781 L996,783 L993,783 L991,785 L991,788 L1004,801 L983,788 L977,786 L979,785 L982,787 L986,787 L987,784 L963,766 L953,763 L952,765 L958,771 L956,772 L922,749 L918,743 L923,745 L925,745 L926,743Z M961,727 L964,728 L977,741 L987,747 L977,747 L978,751 L986,759 L992,763 L995,763 L998,759 L1023,776 L1035,782 L1038,782 L1038,791 L1047,799 L1021,787 L1023,786 L1029,789 L1032,787 L1023,778 L1003,768 L1001,769 L1006,775 L1001,774 L977,758 L967,749 L966,746 L970,748 L973,748 L974,746Z M824,728 L840,743 L836,744 L837,747 L851,761 L899,797 L901,798 L903,795 L897,788 L909,798 L915,801 L914,802 L909,799 L906,799 L905,804 L906,807 L917,817 L903,808 L899,807 L904,805 L896,797 L868,777 L850,767 L836,757 L833,760 L841,768 L828,759 L826,759 L825,757 L828,757 L831,754 L832,747Z M1030,751 L1045,760 L1039,760 L1038,763 L1048,771 L1056,773 L1058,770 L1060,770 L1072,780 L1094,791 L1089,793 L1094,803 L1073,793 L1075,792 L1079,794 L1084,794 L1085,792 L1079,786 L1071,781 L1063,779 L1063,784 L1059,783 L1027,763 L1024,759 L1030,760 L1032,758Z M1085,768 L1087,768 L1095,774 L1091,774 L1095,779 L1099,781 L1107,781 L1110,779 L1129,794 L1133,795 L1130,798 L1132,806 L1117,798 L1123,799 L1124,795 L1115,786 L1104,783 L1104,788 L1102,788 L1083,775 L1078,769 L1085,771Z"/>
+
+    <clipPath id="p1-clip"><use href="#p1-shape"/></clipPath>
+    <clipPath id="p2-clip"><use href="#p2-shape"/></clipPath>
+    <clipPath id="p3-clip"><use href="#p3-shape"/></clipPath>
+    <clipPath id="p4-clip"><use href="#p4-shape"/></clipPath>
+    <clipPath id="p5-clip"><use href="#p5-shape"/></clipPath>
+    <clipPath id="p6-clip"><use href="#p6-shape"/></clipPath>
+    <clipPath id="p7-clip"><use href="#p7-shape"/></clipPath>
+    <clipPath id="p8-clip"><use href="#p8-shape"/></clipPath>
+    <clipPath id="p9-clip"><use href="#p9-shape"/></clipPath>
+    <clipPath id="p10-clip"><use href="#p10-shape"/></clipPath>
+    <clipPath id="p11-clip"><use href="#p11-shape"/></clipPath>
+    <clipPath id="p12-clip"><use href="#p12-shape"/></clipPath>
+    <clipPath id="p13-clip"><use href="#p13-shape"/></clipPath>
+    <clipPath id="p14-clip"><use href="#p14-shape"/></clipPath>
+  </defs>
+</svg>
+
+<!-- One image, shown whole. Each panel is a region of the SVG with its own id (#p1 … #p14),
+     so sync chunks can reference it as an ordinary fragment.
+     Each region gets its name from its SVG <title> (aria-labelledby) and points to its description
+     in the HTML <figcaption> with aria-details, so the description is reached on request
+     and not read twice. The figure is named by the h1 so the captions do not become its name.
+     The CSS :target rule highlights the referenced region without any script.
+     The JPEG and each panel's shape are defined once in <defs>. Shapes can be any SVG shape:
+     panel 11 is a polygon that takes in the "THWACK" lettering breaking out of its frame.
+     Page view shows the whole image with the regions on top.
+     Reading view hides the spread and shows each caption with a crop of the same image:
+     an SVG <use> whose viewBox is the shape's bounding box, clipped to the shape,
+     so the panels reflow into a column.
+     The starting view depends on width: page view from 48em up, panel view below that.
+     The toggle switches to the other view at any width (for example, to zoom out to the
+     whole page on a phone), and that choice then stays until it is toggled again.
+     Each balloon has a visible speaker label and a data-speaker value (wuffle, debbita,
+     pui-pui), so a TTS pipeline can map speakers to voices.
+     Each speech balloon follows the same pattern as the panels: its shape on the comic
+     has id pN-bK, and its text in the list (the <q>) has id pN-bK-d. Sound effects do
+     the same with pN-sK: the outline of the lettering, and the <i> in the list.
+     Player: audio/wuffle.mp3 with two metadata tracks, audio/descriptions.vtt and
+     audio/dialog.vtt (balloons, sound effects, caption boxes). Each has one numbered cue
+     per spoken piece, whose JSON payload selects that piece in this page, e.g. a
+     balloon's <q> by id, or a description as #pN-d refined by ":scope > p:nth-of-type(1)".
+     The player finds the panel from the list item the piece is in, and a balloon's or
+     sound effect's shape from its id minus "-d". While a panel plays, its region and
+     list item get is-playing; while a piece is spoken, its text (and shape) get
+     is-speaking. Unchecking "Descriptions" turns the descriptions track off, and the
+     player skips that track's time ranges.
+     The tracks only load over http(s), not from file://.
+     EPUB SSV comics terms are defined at https://www.w3.org/TR/epub-ssv/#sec-comics. -->
+
+<figure id="spread" class="spread" epub:type="panel-group" aria-labelledby="title">
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="art"
+       viewBox="0 0 1280 894" role="group">
+    <use href="#comic" aria-hidden="true"/>
+
+    <g id="p1" class="region" epub:type="panel" role="img" aria-labelledby="p1-t" aria-details="p1-d">
+      <title id="p1-t">Panel 1</title>
+      <use href="#p1-shape"/>
+      <use id="p1-b1" class="balloon" href="#p1-b1-shape"/>
+      <use id="p1-b2" class="balloon" href="#p1-b2-shape"/>
+    </g>
+    <g id="p2" class="region" epub:type="panel" role="img" aria-labelledby="p2-t" aria-details="p2-d">
+      <title id="p2-t">Panel 2</title>
+      <use href="#p2-shape"/>
+      <use id="p2-b1" class="balloon" href="#p2-b1-shape"/>
+      <use id="p2-b2" class="balloon" href="#p2-b2-shape"/>
+      <use id="p2-b3" class="balloon" href="#p2-b3-shape"/>
+    </g>
+    <g id="p3" class="region" epub:type="panel" role="img" aria-labelledby="p3-t" aria-details="p3-d">
+      <title id="p3-t">Panel 3</title>
+      <use href="#p3-shape"/>
+      <use id="p3-b1" class="balloon" href="#p3-b1-shape"/>
+    </g>
+    <g id="p4" class="region" epub:type="panel" role="img" aria-labelledby="p4-t" aria-details="p4-d">
+      <title id="p4-t">Panel 4</title>
+      <use href="#p4-shape"/>
+      <use id="p4-b1" class="balloon" href="#p4-b1-shape"/>
+    </g>
+    <g id="p5" class="region" epub:type="panel" role="img" aria-labelledby="p5-t" aria-details="p5-d">
+      <title id="p5-t">Panel 5</title>
+      <use href="#p5-shape"/>
+      <use id="p5-b1" class="balloon" href="#p5-b1-shape"/>
+      <use id="p5-b2" class="balloon" href="#p5-b2-shape"/>
+    </g>
+    <g id="p6" class="region" epub:type="panel" role="img" aria-labelledby="p6-t" aria-details="p6-d">
+      <title id="p6-t">Panel 6</title>
+      <use href="#p6-shape"/>
+      <use id="p6-b1" class="balloon" href="#p6-b1-shape"/>
+    </g>
+    <g id="p7" class="region" epub:type="panel" role="img" aria-labelledby="p7-t" aria-details="p7-d">
+      <title id="p7-t">Panel 7</title>
+      <use href="#p7-shape"/>
+      <use id="p7-b1" class="balloon" href="#p7-b1-shape"/>
+      <use id="p7-b2" class="balloon" href="#p7-b2-shape"/>
+      <use id="p7-b3" class="balloon" href="#p7-b3-shape"/>
+    </g>
+    <g id="p8" class="region" epub:type="panel" role="img" aria-labelledby="p8-t" aria-details="p8-d">
+      <title id="p8-t">Panel 8</title>
+      <use href="#p8-shape"/>
+      <use id="p8-b1" class="balloon" href="#p8-b1-shape"/>
+      <use id="p8-b2" class="balloon" href="#p8-b2-shape"/>
+    </g>
+    <g id="p9" class="region" epub:type="panel" role="img" aria-labelledby="p9-t" aria-details="p9-d">
+      <title id="p9-t">Panel 9</title>
+      <use href="#p9-shape"/>
+      <use id="p9-b1" class="balloon" href="#p9-b1-shape"/>
+    </g>
+    <g id="p10" class="region" epub:type="panel" role="img" aria-labelledby="p10-t" aria-details="p10-d">
+      <title id="p10-t">Panel 10</title>
+      <use href="#p10-shape"/>
+    </g>
+    <g id="p11" class="region" epub:type="panel" role="img" aria-labelledby="p11-t" aria-details="p11-d">
+      <title id="p11-t">Panel 11</title>
+      <use href="#p11-shape"/>
+      <use id="p11-s1" class="sound" href="#p11-s1-shape"/>
+    </g>
+    <g id="p12" class="region" epub:type="panel" role="img" aria-labelledby="p12-t" aria-details="p12-d">
+      <title id="p12-t">Panel 12</title>
+      <use href="#p12-shape"/>
+      <use id="p12-b1" class="balloon" href="#p12-b1-shape"/>
+      <use id="p12-s1" class="sound" href="#p12-s1-shape"/>
+    </g>
+    <g id="p13" class="region" epub:type="panel" role="img" aria-labelledby="p13-t" aria-details="p13-d">
+      <title id="p13-t">Panel 13</title>
+      <use href="#p13-shape"/>
+      <use id="p13-b1" class="balloon" href="#p13-b1-shape"/>
+      <use id="p13-b2" class="balloon" href="#p13-b2-shape"/>
+    </g>
+    <g id="p14" class="region" epub:type="panel" role="img" aria-labelledby="p14-t" aria-details="p14-d">
+      <title id="p14-t">Panel 14</title>
+      <use href="#p14-shape"/>
+      <use id="p14-s1" class="sound" href="#p14-s1-shape"/>
+    </g>
+  </svg>
+
+  <figcaption>
+    <ol class="captions" role="list">
+      <li id="p1-d"><span epub:type="pagebreak" role="doc-pagebreak" id="page10" aria-label="10"></span><span class="visually-hidden">Panel 1.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 63 255 196" aria-hidden="true"><use href="#comic" clip-path="url(#p1-clip)"/><use class="balloon" data-shape="p1-b1" href="#p1-b1-shape"/><use class="balloon" data-shape="p1-b2" href="#p1-b2-shape"/></svg>
+        <p>The moon shines over a building with a mailbox labeled “Deb.” Two voices talk inside.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p1-b1-d" epub:type="balloon" data-speaker="debbita">So you brought this hat out of the dream, eh?</q></span>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p1-b2-d" epub:type="balloon" data-speaker="wuffle">Yeah, there’s a name inside the hat, too.</q></span>
+      </li>
+      <li id="p2-d"><span class="visually-hidden">Panel 2.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="322 63 259 196" aria-hidden="true"><use href="#comic" clip-path="url(#p2-clip)"/><use class="balloon" data-shape="p2-b1" href="#p2-b1-shape"/><use class="balloon" data-shape="p2-b2" href="#p2-b2-shape"/><use class="balloon" data-shape="p2-b3" href="#p2-b3-shape"/></svg>
+        <p>Debbita searches at a desktop computer while Wuffle and Pui Pui, a hedgehog, look on.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p2-b1-d" epub:type="balloon" data-speaker="debbita">Fred… Quacker…</q></span>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p2-b2-d" epub:type="balloon" data-speaker="wuffle">…Since when have you had a computer, Deb?</q></span>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p2-b3-d" epub:type="balloon" data-speaker="debbita">The author gave it to me just for this episode, hehe.</q></span>
+      </li>
+      <li id="p3-d"><span class="visually-hidden">Panel 3.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 274 159 229" aria-hidden="true"><use href="#comic" clip-path="url(#p3-clip)"/><use class="balloon" data-shape="p3-b1" href="#p3-b1-shape"/></svg>
+        <p>Wuffle’s eyes widen and his mouth drops open.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p3-b1-d" epub:type="balloon" data-speaker="debbita">Found him!</q></span>
+      </li>
+      <li id="p4-d"><span class="visually-hidden">Panel 4.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="224 273 199 230" aria-hidden="true"><use href="#comic" clip-path="url(#p4-clip)"/><use class="balloon" data-shape="p4-b1" href="#p4-b1-shape"/></svg>
+        <p>Fred Quacker peers out from behind a hockey mask under a broad-brimmed hat.</p>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p4-b1-d" epub:type="balloon" data-speaker="wuffle">Yes! That’s him!</q></span>
+        <small epub:type="text-area">Fred Quacker is a special character in this episode, who
+          wears a hockey mask and a glove with knives on each finger.</small>
+      </li>
+      <li id="p5-d"><span class="visually-hidden">Panel 5.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="429 273 155 230" aria-hidden="true"><use href="#comic" clip-path="url(#p5-clip)"/><use class="balloon" data-shape="p5-b1" href="#p5-b1-shape"/><use class="balloon" data-shape="p5-b2" href="#p5-b2-shape"/></svg>
+        <p>Wuffle reels while Debbita stares at the screen with her mouth open.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p5-b1-d" epub:type="balloon" data-speaker="debbita">And his target is Wuffle.</q></span>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p5-b2-d" epub:type="balloon" data-speaker="wuffle">What?! Why me?!</q></span>
+      </li>
+      <li id="p6-d"><span class="visually-hidden">Panel 6.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="58 515 299 317" aria-hidden="true"><use href="#comic" clip-path="url(#p6-clip)"/><use class="balloon" data-shape="p6-b1" href="#p6-b1-shape"/></svg>
+        <p>Debbita sweats as she explains what the search turned up.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p6-b1-d" epub:type="balloon" data-speaker="debbita">I don’t know, but it says that the only way to stop him is to
+          fight him in the dream!</q></span>
+      </li>
+      <li id="p7-d"><span class="visually-hidden">Panel 7.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="365 515 220 316" aria-hidden="true"><use href="#comic" clip-path="url(#p7-clip)"/><use class="balloon" data-shape="p7-b1" href="#p7-b1-shape"/><use class="balloon" data-shape="p7-b2" href="#p7-b2-shape"/><use class="balloon" data-shape="p7-b3" href="#p7-b3-shape"/></svg>
+        <p>Wuffle clutches his head with both hands and shouts.</p>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b1-d" epub:type="balloon" data-speaker="wuffle">I, I don’t understand!</q></span>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b2-d" epub:type="balloon" data-speaker="wuffle">No, just no!</q></span>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p7-b3-d" epub:type="balloon" data-speaker="wuffle">This is crazy!</q></span>
+      </li>
+      <li id="p8-d"><span epub:type="pagebreak" role="doc-pagebreak" id="page11" aria-label="11"></span><span class="visually-hidden">Panel 8.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="699 63 208 163" aria-hidden="true"><use href="#comic" clip-path="url(#p8-clip)"/><use class="balloon" data-shape="p8-b1" href="#p8-b1-shape"/><use class="balloon" data-shape="p8-b2" href="#p8-b2-shape"/></svg>
+        <p>Pui Pui and Debbita look alarmed and try to get his attention.</p>
+        <span class="line"><span class="speaker">Pui Pui:</span> <q id="p8-b1-d" epub:type="balloon" data-speaker="pui-pui">Wuffle, pull yourself together!</q></span>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p8-b2-d" epub:type="balloon" data-speaker="debbita">Be careful!</q></span>
+      </li>
+      <li id="p9-d"><span class="visually-hidden">Panel 9.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="913 63 152 164" aria-hidden="true"><use href="#comic" clip-path="url(#p9-clip)"/><use class="balloon" data-shape="p9-b1" href="#p9-b1-shape"/></svg>
+        <p>Wuffle squeezes his eyes shut and puts his hands over his ears.</p>
+        <span class="line"><span class="speaker">Wuffle:</span> <q id="p9-b1-d" epub:type="balloon" data-speaker="wuffle">No! I won’t listen!</q></span>
+      </li>
+      <li id="p10-d"><span class="visually-hidden">Panel 10.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="1071 63 149 165" aria-hidden="true"><use href="#comic" clip-path="url(#p10-clip)"/></svg>
+        <p>A close-up shows Wuffle’s foot stepping on a rake.</p>
+      </li>
+      <li id="p11-d"><span class="visually-hidden">Panel 11.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="700 221 252 227" aria-hidden="true"><use href="#comic" clip-path="url(#p11-clip)"/><use class="sound" data-shape="p11-s1" href="#p11-s1-shape"/></svg>
+        <p>Wuffle’s eyes bulge as the rake handle swings up and smacks him in the face.</p>
+        <i id="p11-s1-d" epub:type="sound-area">Thwack!</i>
+      </li>
+      <li id="p12-d"><span class="visually-hidden">Panel 12.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="963 238 257 214" aria-hidden="true"><use href="#comic" clip-path="url(#p12-clip)"/><use class="balloon" data-shape="p12-b1" href="#p12-b1-shape"/><use class="sound" data-shape="p12-s1" href="#p12-s1-shape"/></svg>
+        <p>Wuffle tumbles to the floor in front of Pui Pui and Debbita.</p>
+        <i id="p12-s1-d" epub:type="sound-area">Thud!</i>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p12-b1-d" epub:type="balloon" data-speaker="debbita">Poor Wuffle… I tried to tell him to be careful…</q></span>
+      </li>
+      <li id="p13-d"><span class="visually-hidden">Panel 13.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="697 465 523 178" aria-hidden="true"><use href="#comic" clip-path="url(#p13-clip)"/><use class="balloon" data-shape="p13-b1" href="#p13-b1-shape"/><use class="balloon" data-shape="p13-b2" href="#p13-b2-shape"/></svg>
+        <p>Wuffle lies on his side with stars circling his head and his tongue hanging out.</p>
+        <span class="line"><span class="speaker">Debbita:</span> <q id="p13-b1-d" epub:type="balloon" data-speaker="debbita">Oh well, at least he’s sleeping. Let’s take care of him while he’s
+          asleep, shall we?</q></span>
+        <span class="line"><span class="speaker">Pui Pui:</span> <q id="p13-b2-d" epub:type="balloon" data-speaker="pui-pui">Alright.</q></span>
+      </li>
+      <li id="p14-d"><span class="visually-hidden">Panel 14.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="crop" viewBox="696 653 525 179" aria-hidden="true"><use href="#comic" clip-path="url(#p14-clip)"/><use class="sound" data-shape="p14-s1" href="#p14-s1-shape"/></svg>
+        <p>Dark shapes and puffs of cloud streak diagonally across the panel.</p>
+        <i id="p14-s1-d" epub:type="sound-area">Wissss!</i>
+      </li>
+    </ol>
+  </figcaption>
+
+</figure>
+
+<script src="player.js"></script>
+
+</body>
+</html>

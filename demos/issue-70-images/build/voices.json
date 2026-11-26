@@ -1,0 +1,89 @@
+{
+  "narrator": {
+    "name": "en-US-AndrewNeural"
+  },
+  "sfx": {
+    "name": "en-US-DavisNeural",
+    "style": "shouting"
+  },
+  "wuffle": {
+    "name": "en-US-JasonNeural"
+  },
+  "debbita": {
+    "name": "en-US-JaneNeural"
+  },
+  "pui-pui": {
+    "name": "en-US-SaraNeural",
+    "pitch": "+15%"
+  },
+  "lines": {
+    "So you brought this hat out of the dream, eh?": {
+      "style": "friendly"
+    },
+    "Yeah, there’s a name inside the hat, too.": {
+      "style": "hopeful"
+    },
+    "Fred… Quacker…": {
+      "style": "whispering",
+      "rate": "-15%"
+    },
+    "…Since when have you had a computer, Deb?": {
+      "style": "friendly"
+    },
+    "The author gave it to me just for this episode, hehe.": {
+      "style": "cheerful"
+    },
+    "Found him!": {
+      "style": "excited"
+    },
+    "Yes! That’s him!": {
+      "style": "excited"
+    },
+    "And his target is Wuffle.": {
+      "style": "sad",
+      "rate": "-10%"
+    },
+    "What?! Why me?!": {
+      "style": "terrified"
+    },
+    "I don’t know, but it says that the only way to stop him is to fight him in the dream!": {
+      "style": "terrified"
+    },
+    "I, I don’t understand!": {
+      "style": "terrified"
+    },
+    "No, just no!": {
+      "style": "shouting"
+    },
+    "This is crazy!": {
+      "style": "shouting"
+    },
+    "Wuffle, pull yourself together!": {
+      "style": "shouting"
+    },
+    "Be careful!": {
+      "style": "terrified"
+    },
+    "No! I won’t listen!": {
+      "style": "shouting"
+    },
+    "Poor Wuffle… I tried to tell him to be careful…": {
+      "style": "sad"
+    },
+    "Oh well, at least he’s sleeping. Let’s take care of him while he’s asleep, shall we?": {
+      "style": "cheerful"
+    },
+    "Alright.": {
+      "style": "friendly"
+    },
+    "Thwack!": {
+      "file": "fx/kenney_impact-sounds/Audio/impactPlate_heavy_004.ogg"
+    },
+    "Thud!": {
+      "file": "fx/thud.wav"
+    },
+    "Wissss!": {
+      "file": "fx/wissss.wav"
+    }
+  }
+}

@@ -9,4 +9,8 @@
 * [User requirements](https://github.com/w3c-cg/accessible-syncmedia-pub/issues?q=is%3Aissue+state%3Aopen+label%3A%22user+requirement%22)
 * [Technical requirements](https://github.com/w3c-cg/accessible-syncmedia-pub/issues?q=is%3Aissue+state%3Aopen+label%3A%22technical+requirement%22)
 
+## Demos
+
+* [Demos](demos/) of individual technical requirements
+
 The repository, wiki, and issues are [backed up automatically each month](https://github.com/w3c-cg/accessible-syncmedia-pub/actions/workflows/backup-repo.yml).

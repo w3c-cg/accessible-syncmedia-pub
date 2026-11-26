@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.300
+{"selector":{"type":"FragmentSelector","value":"p1-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+2
+00:00:13.488 --> 00:00:19.200
+{"selector":{"type":"FragmentSelector","value":"p2-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+3
+00:00:31.264 --> 00:00:34.277
+{"selector":{"type":"FragmentSelector","value":"p3-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+4
+00:00:37.364 --> 00:00:41.752
+{"selector":{"type":"FragmentSelector","value":"p4-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+5
+00:00:53.264 --> 00:00:56.802
+{"selector":{"type":"FragmentSelector","value":"p5-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+6
+00:01:03.889 --> 00:01:06.964
+{"selector":{"type":"FragmentSelector","value":"p6-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+7
+00:01:12.914 --> 00:01:15.989
+{"selector":{"type":"FragmentSelector","value":"p7-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+8
+00:01:24.752 --> 00:01:28.527
+{"selector":{"type":"FragmentSelector","value":"p8-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+9
+00:01:35.229 --> 00:01:39.304
+{"selector":{"type":"FragmentSelector","value":"p9-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+10
+00:01:43.904 --> 00:01:46.879
+{"selector":{"type":"FragmentSelector","value":"p10-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+11
+00:01:47.679 --> 00:01:52.154
+{"selector":{"type":"FragmentSelector","value":"p11-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+12
+00:01:53.863 --> 00:01:57.738
+{"selector":{"type":"FragmentSelector","value":"p12-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+13
+00:02:05.557 --> 00:02:10.357
+{"selector":{"type":"FragmentSelector","value":"p13-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}
+
+14
+00:02:20.014 --> 00:02:24.214
+{"selector":{"type":"FragmentSelector","value":"p14-d","refinedBy":{"type":"CssSelector","value":":scope > p:nth-of-type(1)"}}}

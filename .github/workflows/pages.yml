@@ -1,0 +1,70 @@
+name: Publish demos to GitHub Pages
+
+# Publishes only the README, demos/README.md, and each demo's demo/ folder.
+# Nothing else in the repository is put on the site.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "README.md"
+      - "demos/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Collect the files to publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/demos
+          cp README.md site/
+          cp demos/README.md site/demos/
+          shopt -s nullglob
+          for dir in demos/*/demo; do
+            mkdir -p "site/$dir"
+            cp -R "$dir/." "site/$dir/"
+          done
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build with Jekyll (renders the READMEs; demo files are copied as-is)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
