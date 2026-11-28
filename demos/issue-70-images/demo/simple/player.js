@@ -77,12 +77,12 @@
   // Bring an element into view, unless it's all in view already: centred, or from
   // its top if it's too tall to fit. The space above the playback toolbar is the
   // window less the page's scroll-padding-bottom.
-  function reveal(el) {
+  function reveal(el, behavior = 'smooth') {
     const box = el.getBoundingClientRect();
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
     const room = innerHeight - padding;
     if (box.top >= 0 && box.bottom <= room) return;
-    el.scrollIntoView({ block: box.height > room ? 'start' : 'center', behavior: 'smooth' });
+    el.scrollIntoView({ block: box.height > room ? 'start' : 'center', behavior });
   }
 
   function showPanel(cue) {
@@ -96,6 +96,16 @@
   // The cues that cover the current time.
   const now = (cues) => cues.filter(
     (cue) => cue.startTime <= audio.currentTime && audio.currentTime < cue.endTime);
+
+  // Switching views (the checkbox, or the window crossing roll.css's 48em
+  // breakpoint) moves everything, so keep the place: jump to the panel being
+  // played, or to the top of the comic if none is.
+  function viewChanged() {
+    if (current) targets(current).forEach((el) => reveal(el, 'instant'));
+    else document.getElementById('spread').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  document.getElementById('other-view').addEventListener('change', viewChanged);
+  matchMedia('(min-width: 48em)').addEventListener('change', viewChanged);
 
   // Highlight the panel and the piece being spoken. Between panels, the last panel
   // stays highlighted.

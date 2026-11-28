@@ -6,8 +6,9 @@
 @media (min-width: 48em) {
   body:has(#other-view:checked) {
     .art { width: min(100%, 36rem); aspect-ratio: 1280 / 17782.859; }
-    .art > image { display: none; }
-    .art .piece { display: inline; }
+    .art > .whole { display: none; }
+    .art .panel { fill: url(#page-fill); }
+    .art .region:target > .panel, .art .region.is-playing > .panel { fill: url(#page-fill-playing); }
     #p1 { transform: translate(0, 0px) scale(5.02) translate(-58px, -63px); }
     #p2 { transform: translate(0, 1023.843px) scale(4.942) translate(-322px, -63px); }
     #p3 { transform: translate(0, 2032.492px) scale(8.05) translate(-58px, -274px); }
@@ -28,8 +29,9 @@
 @media not (min-width: 48em) {
   body:not(:has(#other-view:checked)) {
     .art { width: min(100%, 36rem); aspect-ratio: 1280 / 17782.859; }
-    .art > image { display: none; }
-    .art .piece { display: inline; }
+    .art > .whole { display: none; }
+    .art .panel { fill: url(#page-fill); }
+    .art .region:target > .panel, .art .region.is-playing > .panel { fill: url(#page-fill-playing); }
     #p1 { transform: translate(0, 0px) scale(5.02) translate(-58px, -63px); }
     #p2 { transform: translate(0, 1023.843px) scale(4.942) translate(-322px, -63px); }
     #p3 { transform: translate(0, 2032.492px) scale(8.05) translate(-58px, -274px); }

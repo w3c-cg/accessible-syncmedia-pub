@@ -89,11 +89,6 @@ h1 {
   margin: 0 auto;
 }
 
-/* Each panel's piece of the image is shown only in panel view (roll.css). */
-.art .piece {
-  display: none;
-}
-
 /* The view checkbox's label names the other view: panel view on wide screens,
    the whole page on small ones, where panel view is the starting view. */
 @media (min-width: 48em) {
@@ -190,3 +185,9 @@ body:has(#show-text:checked) .text div > * {
 .is-speaking .text div > * {
   box-shadow: 0 2px 0 #0050d0;
 }
+
+/* The quotation marks round each line of dialogue are only for the eye: the
+   speaker's name already says it's speech. The empty text after the slash is
+   what screen readers get instead, so they don't read the marks out. */
+q::before { content: open-quote / ""; }
+q::after { content: close-quote / ""; }
