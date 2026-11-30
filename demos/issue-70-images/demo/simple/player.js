@@ -10,8 +10,10 @@
 //   {"selector":[{"type":"FragmentSelector","value":"p1"},{"type":"FragmentSelector","value":"p1-d"}]}
 // The player highlights what the cues select (is-playing for a panel cue,
 // is-speaking for the others)
-// The Descriptions checkbox turns the descriptions track off, and playback then
-// skips over the times of its cues.
+// The Descriptions checkbox turns the descriptions off: they're no longer
+// highlighted, and playback skips each one as its cue starts.
+// Timing comes from the cues' own events (enter, exit, cuechange)
+// which browsers fire only every quarter of a second or so.
 {
   const audio = document.getElementById('narration');
   const descriptionsOption = document.getElementById('read-descriptions');
@@ -21,9 +23,7 @@
     descriptions: document.getElementById('descriptions-track'),
     dialog: document.getElementById('dialog-track'),
   };
-  const SKIP_EARLY = 0.6;  // seconds; descriptions follow a 0.8 s pause, so skip inside it
-
-  let range = null;        // { start, end } when playing a single panel
+  let range = null;        // the panel cue being played on its own, if any
   let current = null;      // the panel cue being highlighted
 
   // The highlights follow the cues at the current time: updated when the tracks'
@@ -35,23 +35,10 @@
   }
   audio.addEventListener('seeked', update);
 
-  // Keep each track's cues once loaded: a track that's turned off has none, but we
-  // still need the descriptions' times to skip them.
-  const whenLoaded = (el, fn) =>
-    el.readyState === HTMLTrackElement.LOADED ? fn() : el.addEventListener('load', fn);
+  // Each track's cues, kept once it has loaded (see the end).
   let panelCues = [];
   let descriptionCues = [];
   let dialogCues = [];
-  whenLoaded(tracks.panels, () => {
-    panelCues = [...tracks.panels.track.cues];
-    makePlayable();
-  });
-  whenLoaded(tracks.descriptions, () => {
-    descriptionCues = [...tracks.descriptions.track.cues];
-  });
-  whenLoaded(tracks.dialog, () => {
-    dialogCues = [...tracks.dialog.track.cues];
-  });
 
   // The elements one selector selects: an id (FragmentSelector) or a CSS selector,
   // optionally refined by a CSS selector within it.
@@ -117,49 +104,49 @@
     mark('is-speaking', pieces.flatMap(targets));
   }
 
-  // The time to play from instead of t, if t is at (or just before) a description
-  // that's turned off.
+  // The time to play from instead of t, if t is in a description that's turned off.
   function skipDescriptions(t) {
     if (descriptionsOn.checked) return t;
-    const description = descriptionCues.find(
-      (cue) => cue.startTime - SKIP_EARLY <= t && t < cue.endTime);
+    const description = descriptionCues.find((cue) => cue.startTime <= t && t < cue.endTime);
     return description ? description.endTime : t;
   }
 
-  descriptionsOn.addEventListener('change', () => {
-    tracks.descriptions.track.mode = descriptionsOn.checked ? 'hidden' : 'disabled';
-    update();
-  });
+  descriptionsOn.addEventListener('change', update);
 
   function finished() {
     showPanel(null);
     mark('is-speaking', []);
   }
 
-  // Skip a description that's turned off: checked as playback starts (from any
-  // control) and as it goes along.
-  function skipIfNeeded() {
+  // Skip a description that's turned off: as playback starts (from any control) in
+  // the middle of one, and as each one's cue starts during playback.
+  audio.addEventListener('play', () => {
     const t = skipDescriptions(audio.currentTime);
     if (t !== audio.currentTime) audio.currentTime = t;
+  });
+  function skipWhenOff(cue) {
+    cue.addEventListener('enter', () => {
+      if (!descriptionsOn.checked && !audio.paused) audio.currentTime = cue.endTime;
+    });
   }
-  audio.addEventListener('play', skipIfNeeded);
 
-  audio.addEventListener('timeupdate', () => {
-    if (audio.paused) return;
-    if (range && audio.currentTime >= range.end) {   // end of a single panel
+  // Stop at the end of a panel played on its own: when playback leaves its cue. The
+  // cue's exit event comes a few milliseconds into the next panel, so go back to just
+  // inside this one, which stays highlighted. (A cue's end time isn't part of it.)
+  function stopAtEnd(cue) {
+    cue.addEventListener('exit', () => {
+      if (range !== cue) return;
       range = null;
       audio.pause();
-      finished();
-      return;
-    }
-    skipIfNeeded();
-  });
+      audio.currentTime = cue.endTime - 0.01;
+    });
+  }
   audio.addEventListener('ended', finished);
 
   // Moving the timeline outside the panel being played goes back to playing
   // everything.
   audio.addEventListener('seeking', () => {
-    if (range && (audio.currentTime < range.start || audio.currentTime > range.end)) {
+    if (range && (audio.currentTime < range.startTime || audio.currentTime > range.endTime)) {
       range = null;
     }
   });
@@ -168,7 +155,7 @@
   function playPanel(cue) {
     const start = skipDescriptions(cue.startTime);
     if (start >= cue.endTime) return;   // only a description, and descriptions are off
-    range = { start, end: cue.endTime };
+    range = cue;
     audio.currentTime = start;
     showPanel(cue);
     audio.play();
@@ -185,17 +172,15 @@
   // From the keyboard, or a screen reader, each panel is focusable and says how to
   // play it: Enter or Space plays it, like a click.
   const HOW_TO_PLAY = 'Press Enter to play this panel';
-  function makePlayable() {
-    for (const cue of panelCues) {
-      for (const el of targets(cue)) {
-        el.tabIndex = 0;
-        el.setAttribute('aria-description', HOW_TO_PLAY);
-        el.addEventListener('keydown', (event) => {
-          if (event.target !== el || (event.key !== 'Enter' && event.key !== ' ')) return;
-          event.preventDefault();
-          playPanel(cue);
-        });
-      }
+  function makePlayable(cue) {
+    for (const el of targets(cue)) {
+      el.tabIndex = 0;
+      el.setAttribute('aria-description', HOW_TO_PLAY);
+      el.addEventListener('keydown', (event) => {
+        if (event.target !== el || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        playPanel(cue);
+      });
     }
   }
 
@@ -207,5 +192,22 @@
       el.removeAttribute('tabindex');
       el.removeAttribute('aria-description');
     }
+  });
+
+  // Start: keep each track's cues and set them up once it has loaded. This is last,
+  // after everything it uses is defined, because a track can have loaded already
+  // (Firefox sometimes has by now), and then it runs straight away.
+  const whenLoaded = (el, fn) =>
+    el.readyState === HTMLTrackElement.LOADED ? fn() : el.addEventListener('load', fn);
+  whenLoaded(tracks.panels, () => {
+    panelCues = [...tracks.panels.track.cues];
+    panelCues.forEach((cue) => { stopAtEnd(cue); makePlayable(cue); });
+  });
+  whenLoaded(tracks.descriptions, () => {
+    descriptionCues = [...tracks.descriptions.track.cues];
+    descriptionCues.forEach(skipWhenOff);
+  });
+  whenLoaded(tracks.dialog, () => {
+    dialogCues = [...tracks.dialog.track.cues];
   });
 }
