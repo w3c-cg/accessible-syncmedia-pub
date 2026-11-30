@@ -1,0 +1,282 @@
+body {
+  margin: 0;
+  padding: 1rem;
+  color: #1f2933;
+  font: 100%/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  line-height: 1.2;
+}
+
+/* Notes about the demo, under the heading. */
+.notes {
+  max-width: 48rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #999;
+  background: #f4f4f4;
+}
+
+.notes summary {
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.notes[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.notes ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* The text, as the EPUB styles it. */
+.text {
+  max-width: 42rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.text p {
+  margin: 0 0 1rem;
+}
+
+/* The video stays in view as the page scrolls. On wide screens it's in a column of its
+   own beside everything else, from the top of the page; on small screens it comes after
+   the heading and is pinned to the top once the heading scrolls away.
+   Video display (display.js) sets, on the root element:
+     --size        the video's size, as a multiple of its usual size;
+     --crop        how much of the width to crop from the sides (up to 20%, as the
+                   signer's hands reach out to the sides): the video is cut to a
+                   narrower frame (object-fit: cover), keeping the signer in the middle;
+     --brightness, --contrast  filters on the video. */
+:root {
+  --size: 1;
+  --crop: 0;
+  --brightness: 1;
+  --contrast: 1;
+}
+
+.signer video {
+  display: block;
+  width: 100%;
+  aspect-ratio: calc(1 - var(--crop));
+  object-fit: cover;
+  background: #7a8ab8;
+  filter: brightness(var(--brightness)) contrast(var(--contrast));
+}
+
+/* Previous, Repeat and Next (the Phrase group), across the space under the video. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.speed {
+  display: grid;
+  grid-template-columns: auto minmax(6rem, 1fr) 3.5em;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.speed output {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Outline the video": a thick dark outline, set off from the video, so it's easy to
+   find on the page. */
+.outlined .signer video {
+  outline: 0.3rem solid #1f2933;
+  outline-offset: 0.2rem;
+}
+
+.display-controls .option {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.steps button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
+.signer .option {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.display {
+  margin-top: 0.5rem;
+}
+
+.display summary {
+  cursor: pointer;
+}
+
+.display-controls {
+  display: grid;
+  grid-template-columns: auto minmax(6rem, 1fr) 3.5em;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.display-controls output {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.display-controls button {
+  grid-column: 1;
+  justify-self: start;
+  font: inherit;
+}
+
+@media (min-width: 48em) {
+  main {
+    display: grid;
+    /* The video's width, kept small enough that all of it, and the Video display
+       controls' heading, fit in the window: its height is its width / (1 - crop). */
+    grid-template-columns: minmax(0, 42rem)
+      min(calc(24rem * var(--size)), 38vw * var(--size), 60vw, (100vh - 5rem) * (1 - var(--crop)));
+    /* The text's row takes any extra height the video needs, so no gaps open up
+       between the heading, notes and offline use. */
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  main > * {
+    grid-column: 1;
+  }
+
+  /* Beside all four of the other parts (heading, notes, offline use and text), so
+     it's sticky for the whole page. */
+  .signer {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+@media not (min-width: 48em) {
+  /* Keep the part being signed clear of the pinned video. */
+  html {
+    --video-height: min(calc(40vh * var(--size)), 70vh);
+    scroll-padding-top: calc(var(--video-height) + 4rem);
+  }
+
+  .signer {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -1rem 1rem;
+    padding: 0.5rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid #bbb;
+  }
+
+  .signer video {
+    width: auto;
+    height: var(--video-height);
+    margin: 0 auto;
+  }
+}
+
+/* Each part of the text that has its own clip can be played (player.js). */
+.playable {
+  cursor: pointer;
+}
+
+.playable:focus {
+  outline: none;
+}
+
+.playable:focus-visible {
+  outline: 0.18rem dashed #0050d0;
+  outline-offset: 0.12rem;
+}
+
+/* The part being signed, as the EPUB highlights it. */
+.is-playing {
+  background: #fef08a;
+  outline: 0.18rem solid #a16207;
+  outline-offset: 0.12rem;
+}
+
+/* Offline use (offline.js). */
+/* Hidden means hidden, even where a rule here sets display. */
+[hidden] {
+  display: none !important;
+}
+
+.offline {
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+}
+
+.offline summary {
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.offline[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.offline p {
+  margin: 0 0 0.5rem;
+}
+
+.offline p:empty {
+  display: none;
+}
+
+.offline progress {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin-bottom: 0.5rem;
+}
+
+.offline-controls,
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.confirmation {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #a16207;
+  background: #fffbeb;
+}
+
+.confirmation p {
+  flex-basis: 100%;
+}
+
+.offline button {
+  font: inherit;
+}

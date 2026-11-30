@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emergency Preparedness (with sign language)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <main>
+
+    <h1 id="emergency-preparedness">Emergency Preparedness</h1>
+
+    <!-- The sign language video, kept in view as the page scrolls: in a column beside
+         everything else on wide screens, pinned to the top on small ones (style.css). Player: sync.vtt, one cue per part of the text, whose JSON
+         payload selects it by id. The track only loads over http(s), not from file://. -->
+    <div class="signer" role="region" aria-label="Sign language video">
+      <video id="signing" src="signing.mp4" controls="controls" preload="auto" playsinline="playsinline">
+        <track id="sync-track" kind="metadata" label="Sync" src="sync.vtt" default="default" />
+      </video>
+      <!-- Phrase by phrase (player.js). Not saved: off at the start of each visit. -->
+      <div class="steps" role="group" aria-label="Phrase">
+        <button type="button" id="previous-phrase" disabled="disabled"><span aria-hidden="true">←</span>
+          Previous</button>
+        <button type="button" id="repeat-phrase" disabled="disabled"><span aria-hidden="true">↻</span>
+          Repeat</button>
+        <button type="button" id="next-phrase" disabled="disabled">Next <span
+            aria-hidden="true">→</span></button>
+      </div>
+      <label class="option"><input id="pause-each" type="checkbox" autocomplete="off" />
+        Pause after each phrase</label>
+      <div class="speed">
+        <label for="speed">Speed</label>
+        <input id="speed" type="range" autocomplete="off" min="0.5" max="1.25" step="0.25" value="1" />
+        <output for="speed">1×</output>
+      </div>
+      <!-- How the video looks (display.js): for this visit only, nothing is saved. -->
+      <details class="display">
+        <summary>Video display</summary>
+        <div class="display-controls">
+          <label for="display-size">Size</label>
+          <input id="display-size" type="range" autocomplete="off" min="0.5" max="2" step="0.25" value="1" data-property="--size" />
+          <output for="display-size">100%</output>
+          <label for="display-crop">Crop the sides</label>
+          <input id="display-crop" type="range" autocomplete="off" min="0" max="0.2" step="0.05" value="0" data-property="--crop" />
+          <output for="display-crop">0%</output>
+          <label for="display-brightness">Brightness</label>
+          <input id="display-brightness" type="range" autocomplete="off" min="0.5" max="1.5" step="0.1" value="1" data-property="--brightness" />
+          <output for="display-brightness">100%</output>
+          <label for="display-contrast">Contrast</label>
+          <input id="display-contrast" type="range" autocomplete="off" min="0.5" max="2" step="0.1" value="1" data-property="--contrast" />
+          <output for="display-contrast">100%</output>
+          <label class="option"><input id="display-outline" type="checkbox" autocomplete="off" />
+            Outline the video</label>
+          <button type="button" id="display-reset">Reset</button>
+        </div>
+      </details>
+    </div>
+
+    <details class="notes">
+      <summary>About this demo</summary>
+      <ul>
+        <li>The text is synchronized with a sign language video: the part being signed is
+          highlighted, and the page scrolls to keep it in view.</li>
+        <li>The video is one file which also contains audio.</li>
+        <li>Play the video to follow the whole text, or go at your own pace: "Pause after
+          each phrase" stops after every phrase, and Previous and Next move between
+          them. Selecting a part of the text (or moving to it with Tab and pressing
+          Enter) plays just that part.</li>
+        <li>Speed slows the signing down (or speeds it up), and Repeat plays the last phrase
+          again.</li>
+        <li>Video display changes the video's size, brightness and contrast, can crop its
+          sides so the signer fills more of the frame, and can outline it so it's easy to find on
+          the page.</li>
+        <li>Offline use saves the page, the video and the sync track in the browser, so the
+          demo works without a connection.</li>
+      </ul>
+    </details>
+
+    <!-- Offline use (offline.js): shown only where the browser can keep a copy. -->
+    <details id="offline" class="offline" hidden="hidden">
+      <summary>Offline use</summary>
+      <p id="offline-status" role="status" aria-atomic="true"></p>
+      <p id="offline-storage"></p>
+      <label for="offline-progress" hidden="hidden">Download</label>
+      <progress id="offline-progress" hidden="hidden"></progress>
+      <div class="offline-controls">
+        <button type="button" data-action="save">Save for offline use</button>
+        <button type="button" data-action="cancel" hidden="hidden">Cancel</button>
+        <button type="button" data-action="check" hidden="hidden">Check for updates</button>
+        <button type="button" data-action="remove" hidden="hidden">Remove offline copy</button>
+      </div>
+      <div id="offline-confirmation" class="confirmation" role="group"
+        aria-labelledby="offline-question" hidden="hidden">
+        <p id="offline-question">Remove the offline copy? Using this demo offline will need
+          another download.</p>
+        <button type="button" data-answer="no">Cancel</button>
+        <button type="button" data-answer="yes">Yes, remove it</button>
+      </div>
+    </details>
+
+    <div class="text">
+      <p id="intro-p1"><span id="signsync-span-p2-1">Disasters can happen anywhere, at any time, and
+          often without warning.</span> <span id="signsync-span-p2-2">Whether the threat is a severe
+          storm, a wildfire, an earthquake, or a prolonged power outage,</span> <span
+          id="signsync-span-p2-3">being prepared in advance can make a critical difference for you and
+          your family.</span></p>
+
+      <p id="intro-p2"><span id="signsync-span-p3-1">Preparedness means more than stockpiling
+          supplies.</span> <span id="signsync-span-p3-2">It means knowing your local risks, having a
+          communication plan, understanding how alerts and warnings work, and practicing what you
+          will do before an emergency occurs.</span> <span id="signsync-span-p3-3">The time to prepare
+          is now, not when a disaster is imminent.</span></p>
+
+      <p id="intro-p3">The following three topics cover the essentials of personal and household
+        emergency preparedness.</p>
+
+      <nav aria-label="Topics">
+        <ol>
+          <li id="topic-plan">Make a Plan</li>
+          <li id="topic-kit">Build a Kit</li>
+          <li id="topic-informed">Stay Informed</li>
+        </ol>
+      </nav>
+    </div>
+
+  </main>
+
+  <script src="player.js"></script>
+  <script src="offline.js"></script>
+  <script src="display.js"></script>
+</body>
+
+</html>

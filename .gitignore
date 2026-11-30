@@ -1,2 +1,5 @@
 .DS_Store
 /backups/
+
+# The issue-55 demo's build script is only for the person making its files
+/demos/issue-55-sign-language/build/

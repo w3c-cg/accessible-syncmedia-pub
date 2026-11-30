@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.013
+{"selector":{"type":"FragmentSelector","value":"emergency-preparedness"}}
+
+2
+00:00:02.013 --> 00:00:08.644
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p2-1"}}
+
+3
+00:00:08.644 --> 00:00:18.065
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p2-2"}}
+
+4
+00:00:18.065 --> 00:00:23.676
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p2-3"}}
+
+5
+00:00:23.676 --> 00:00:30.964
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p3-1"}}
+
+6
+00:00:30.964 --> 00:00:43.443
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p3-2"}}
+
+7
+00:00:43.443 --> 00:00:54.540
+{"selector":{"type":"FragmentSelector","value":"signsync-span-p3-3"}}
+
+8
+00:00:54.540 --> 00:01:01.490
+{"selector":{"type":"FragmentSelector","value":"intro-p3"}}
+
+9
+00:01:01.490 --> 00:01:03.580
+{"selector":{"type":"FragmentSelector","value":"topic-plan"}}
+
+10
+00:01:03.580 --> 00:01:05.650
+{"selector":{"type":"FragmentSelector","value":"topic-kit"}}
+
+11
+00:01:05.650 --> 00:01:07.070
+{"selector":{"type":"FragmentSelector","value":"topic-informed"}}
